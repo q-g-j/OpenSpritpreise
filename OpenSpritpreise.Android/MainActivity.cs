@@ -9,7 +9,7 @@ using Microsoft.Maui.ApplicationModel;
 namespace OpenSpritpreise.Android;
 
 [Activity(
-    Label = "OpenSpritpreise.Android",
+    Label = "OpenSpritpreise",
     Theme = "@style/MyTheme.NoActionBar",
     Icon = "@drawable/icon",
     MainLauncher = true,
