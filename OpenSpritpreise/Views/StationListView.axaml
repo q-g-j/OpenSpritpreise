@@ -94,12 +94,15 @@
 
 	</UserControl.Styles>
 
-	<Grid RowDefinitions="auto, *"
-        >
+	<Grid RowDefinitions="auto, auto, *">
 
-		<!-- WrapPanel so the "Jetzt geöffnet" switch wraps to a second,
-		     left-aligned line when it no longer fits beside the filters -->
-		<WrapPanel Grid.Row="0">
+		<!-- Two switch placements: right-aligned beside the filters while
+		     there is room, left-aligned on its own line below (the
+		     code-behind switches on width because a WrapPanel cannot
+		     right-align its last child) -->
+		<Grid Grid.Row="0" ColumnDefinitions="*, Auto">
+
+		<WrapPanel Grid.Column="0">
 
 		<StackPanel Margin="10, 0, 10, 10">
 			<TextBlock
@@ -128,9 +131,13 @@
 				<ComboBoxItem>Entfernung</ComboBoxItem>
 			</ComboBox>
 		</StackPanel>
+		</WrapPanel>
 
 		<StackPanel
+            x:Name="WideSwitchPanel"
+            Grid.Column="1"
             Orientation="Vertical"
+            HorizontalAlignment="Right"
             VerticalAlignment="Top"
             Margin="16, 0, 10, 10">
 			<!-- Spacer: same height as the dropdown captions, so the
@@ -159,10 +166,32 @@
 				</ToggleSwitch>
 			</StackPanel>
 		</StackPanel>
-		</WrapPanel>
+		</Grid>
+
+		<!-- Second, left-aligned placement of the switch for narrow windows -->
+		<StackPanel
+            x:Name="NarrowSwitchPanel"
+            Grid.Row="1"
+            Orientation="Horizontal"
+            Spacing="8"
+            Margin="10, 0, 10, 10"
+            IsVisible="False">
+			<TextBlock
+                Text="Jetzt geöffnet"
+                VerticalAlignment="Center"
+                Margin="0, 0, 0, 4">
+			</TextBlock>
+			<ToggleSwitch
+                VerticalAlignment="Center"
+                Width="44"
+                IsChecked="{Binding OpenNowOnly}"
+                OnContent=""
+                OffContent="">
+			</ToggleSwitch>
+		</StackPanel>
 
 		<Grid
-            Grid.Row="1"
+            Grid.Row="2"
 			Background="Transparent"
 			ZIndex="10"
 			HorizontalAlignment="Stretch"
