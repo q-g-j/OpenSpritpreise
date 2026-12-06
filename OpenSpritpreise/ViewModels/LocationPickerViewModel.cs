@@ -91,32 +91,10 @@ public partial class LocationPickerViewModel : ViewModelBase
 
     #region private methods
 
-    private void OnHome(Navigator navigator)
-    {
-        // if there are cached coordinates, zoom in and place a pin:
-        if (_cachedPoint == null) return;
-
-        var duration = 0;
-
-        if (!OperatingSystem.IsBrowser())
-        {
-            duration = 1000;
-
-            // fix cached coords not being centered during zooming animation:
-            MapControlObj!.Map.Navigator.CenterOnAndZoomTo(_cachedMapPoint!, 500);
-        }
-
-        // Center the map on the cached point
-        navigator.CenterOnAndZoomTo(_cachedMapPoint!, 3, duration);
-
-        // Place the pin
-        PlacePin(_cachedMapPoint!);
-    }
-
     private void OnTapped(object? _, TappedEventArgs e)
     {
-        var tapPosition = e.GetPosition(MapControlObj).ToMapsui();
-        var mapInfo = MapControlObj!.GetMapInfo(tapPosition);
+        var tapPosition = e.GetPosition(MapControlObj).ToScreenPosition();
+        var mapInfo = MapControlObj!.GetMapInfo(tapPosition, MapControlObj.Map.Layers);
 
         if (mapInfo?.WorldPosition == null) return;
         PlacePin(mapInfo.WorldPosition!);
@@ -137,26 +115,23 @@ public partial class LocationPickerViewModel : ViewModelBase
 
         // Limit viewport size to Germany:
         var germanyPanBounds = GetLimitsOfGermany();
-        MapControlObj.Map.Layers.Add(CreatePanBoundsLayer(germanyPanBounds));
         MapControlObj.Map.Navigator.Limiter = new ViewportLimiterKeepWithinExtent();
         MapControlObj.Map.Navigator.OverridePanBounds = germanyPanBounds;
 
         // Add pins Layer:
         _pinLayer = new GenericCollectionLayer<List<IFeature>>
         {
-            Style = SymbolStyles.CreatePinStyle()
+            Style = ImageStyles.CreatePinStyle()
         };
         MapControlObj.Map.Layers.Add(_pinLayer);
-        MapControlObj.Map.Layers[0].IsMapInfoLayer = false;
 
         // Convert cached world coordinates to map coordinates:
         var pointLonLat = _cachedPoint ?? new MPoint(10.447683, 51.163361);
         _cachedMapPoint = SphericalMercator.FromLonLat(pointLonLat);
 
-        // Disable rotation:        
+        // Disable rotation:
         MapControlObj.Map.Navigator.RotationLock = true;
 
-        MapControlObj.Map.Home = OnHome;
         MapControlObj.Tapped += OnTapped;
     }
 
@@ -204,15 +179,6 @@ public partial class LocationPickerViewModel : ViewModelBase
         maxY += extraHeight;
 
         return new MRect(minX, minY, maxX, maxY);
-    }
-
-    private static MemoryLayer CreatePanBoundsLayer(MRect panBounds)
-    {
-        return new MemoryLayer("PanBounds")
-        {
-            Features = new[] { new RectFeature(panBounds) },
-            Style = new VectorStyle { Fill = null }
-        };
     }
 
     private void OnBackPressed()

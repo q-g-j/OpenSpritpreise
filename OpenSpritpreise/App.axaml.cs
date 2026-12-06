@@ -1,6 +1,5 @@
 ﻿using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml;
 using OpenSpritpreise.Extensions;
 using OpenSpritpreise.Services;
@@ -43,9 +42,9 @@ public class App : Application
         var navigationService = _host?.Services.GetRequiredService<NavigationService<MainNavigationStore>>();
         navigationService?.Navigate<AddressSelectionViewModel, CustomCrossFadePageTransition>();
 
-        // Line below is needed to remove Avalonia data validation.
-        // Without this line you will get duplicate validations from both Avalonia and CT
-        BindingPlugins.DataValidators.RemoveAt(0);
+        // Avalonia 12 moved data validation into the base Control class; the old
+        // BindingPlugins.DataValidators hack (duplicate-validation workaround for
+        // CommunityToolkit.Mvvm) no longer applies.
 
         switch (ApplicationLifetime)
         {
