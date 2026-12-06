@@ -18,7 +18,7 @@
     <ScrollViewer>
         <Grid
             RowDefinitions="auto, auto, auto, *, auto, auto"
-            Margin="5, 15, 5, 15">
+            Margin="16, 24, 16, 24">
 
             <progRing:ProgressRing
                 Grid.Column="0"

@@ -16,7 +16,7 @@
     </Design.DataContext>
 
     <Grid
-        Margin="5, 15, 5, 15"
+        Margin="16, 24, 16, 24"
         RowDefinitions="*, auto, auto">
 
         <!-- Map: -->

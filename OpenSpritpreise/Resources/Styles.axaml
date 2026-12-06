@@ -6,9 +6,26 @@
         </Border>
     </Design.PreviewWith>
 
+    <!-- All buttons: filled amber with dark text (design decision 2026-12-06) -->
     <Style Selector="Button">
         <Setter Property="FontFamily" Value="{StaticResource Normal}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="14,9" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+        <Setter Property="Foreground" Value="#FF1F1F1F" />
     </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#FFB74D" />
+    </Style>
+    <Style Selector="Button:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="#FF9100" />
+    </Style>
+    <Style Selector="Button:disabled">
+        <Setter Property="Opacity" Value="0.5" />
+    </Style>
+
     <Style Selector="Label">
         <Setter Property="FontFamily" Value="{StaticResource Normal}" />
     </Style>
@@ -20,6 +37,18 @@
         <Setter Property="FontFamily" Value="{StaticResource Normal}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="Background" Value="{StaticResource FieldBackground}" />
+        <Setter Property="BorderBrush" Value="{StaticResource FieldBorder}" />
     </Style>
 
+    <!-- Section card: rounded panel with subtle border -->
+    <Style Selector="Border.card">
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Background" Value="{StaticResource CardBackground}" />
+        <Setter Property="BorderBrush" Value="{StaticResource CardBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
 </Styles>
