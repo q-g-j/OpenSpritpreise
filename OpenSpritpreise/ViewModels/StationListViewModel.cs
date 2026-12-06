@@ -94,6 +94,7 @@ public partial class StationListViewModel : ViewModelBase
     [ObservableProperty] private bool _listBoxFadeOut;
     [ObservableProperty] private bool _listBoxFadeIn;
     [ObservableProperty] private bool _listBoxGridIsVisible;
+    [ObservableProperty] private bool _openNowOnly;
 
     #endregion bindable properties
 
@@ -116,10 +117,7 @@ public partial class StationListViewModel : ViewModelBase
 
         _gasType = GasTypes![value];
 
-        _stationsTemp = _appStateStore!.Stations!
-            .Where(s => s is { E5: > 0, E10: > 0, Diesel: > 0 })
-            .Select(station => new DisplayStation(station, _gasType))
-            .ToList();
+        _stationsTemp = BuildStationsTemp();
 
         FadeAndSortStations();
 
@@ -133,15 +131,24 @@ public partial class StationListViewModel : ViewModelBase
 
         _sortBy = value switch
         {
-            0 => "Name",
-            1 => "Price",
-            2 => "Distance",
-            _ => "Price"
+            0 => "Smart",
+            1 => "Name",
+            2 => "Price",
+            3 => "Distance",
+            _ => "Smart"
         };
 
         FadeAndSortStations();
 
         UpdateSettingsAsync().FireAndForget();
+    }
+
+    partial void OnOpenNowOnlyChanged(bool value)
+    {
+        if (_isFirstRun) return;
+
+        _stationsTemp = BuildStationsTemp();
+        FadeAndSortStations();
     }
 
     #endregion OnPropertyChanged handlers
@@ -150,7 +157,7 @@ public partial class StationListViewModel : ViewModelBase
 
     private async Task InitializeStations()
     {
-        _sortBy = "Price";
+        _sortBy = "Smart";
         _gasType = new GasType("E5");
 
         _settings = await _settingsReader!.ReadAsync();
@@ -167,15 +174,14 @@ public partial class StationListViewModel : ViewModelBase
 
         var sortingIndex = _sortBy switch
         {
-            "Name" => 0,
-            "Price" => 1,
-            "Distance" => 2,
-            _ => 1
+            "Smart" => 0,
+            "Name" => 1,
+            "Price" => 2,
+            "Distance" => 3,
+            _ => 0
         };
 
-        _stationsTemp = new List<DisplayStation>(_appStateStore!.Stations!
-            .Where(s => s is { E5: > 0, E10: > 0, Diesel: > 0 })
-            .Select(station => new DisplayStation(station, new GasType(_gasType!.ToString()))).ToList());
+        _stationsTemp = BuildStationsTemp();
 
         SelectedGasTypeIndex = GasTypes!.IndexOf(GasTypes.FirstOrDefault(gt => gt.ToString() == _gasType.ToString())!);
         SelectedSortingIndex = sortingIndex;
@@ -215,13 +221,40 @@ public partial class StationListViewModel : ViewModelBase
         ListBoxGridIsVisible = true;
     }
 
+    // Stations offering the selected fuel type, optionally limited to open ones.
+    private List<DisplayStation> BuildStationsTemp()
+    {
+        return new List<DisplayStation>(
+            _appStateStore!.Stations!
+                .Where(s => s is { E5: > 0, E10: > 0, Diesel: > 0 })
+                .Where(s => !OpenNowOnly || s.IsOpen == true)
+                .Select(station => new DisplayStation(station, _gasType!)));
+    }
+
+    private static double SortKey(DisplayStation s) => s.Price ?? 9999.0;
+
     private void SortStations()
     {
         _stationsTemp = _sortBy switch
         {
-            "Name" => [.. _stationsTemp!.OrderBy(s => s.Brand)],
-            "Price" => [.. _stationsTemp!.OrderBy(s => s.Price)],
-            "Distance" => [.. _stationsTemp!.OrderBy(s => s.Distance)],
+            // Recommended: cheap first, with a distance penalty (0.02 €/km) so a
+            // station far away only wins when it is significantly cheaper.
+            "Smart" => [.. _stationsTemp!
+                .OrderBy(s => SortKey(s) + 0.02 * s.Distance)
+                .ThenBy(s => s.Distance)
+                .ThenBy(s => s.Brand)],
+            "Name" => [.. _stationsTemp!
+                .OrderBy(s => s.Brand)
+                .ThenBy(SortKey)
+                .ThenBy(s => s.Distance)],
+            "Price" => [.. _stationsTemp!
+                .OrderBy(SortKey)
+                .ThenBy(s => s.Distance)
+                .ThenBy(s => s.Brand)],
+            "Distance" => [.. _stationsTemp!
+                .OrderBy(s => s.Distance)
+                .ThenBy(SortKey)
+                .ThenBy(s => s.Brand)],
             _ => _stationsTemp
         };
 
