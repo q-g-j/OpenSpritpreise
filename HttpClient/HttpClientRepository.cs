@@ -7,11 +7,16 @@ namespace HttpClient;
 
 public class HttpClientRepository(IHttpClientFactory httpClientFactory)
 {
+    // OSM and Nominatim require a User-Agent that identifies the app; generic or
+    // spoofed ones get blocked (see osm.wiki/Blocked for the tile policy).
+    public const string AppUserAgent =
+        "OpenSpritpreise/1.0 (https://github.com/q-g-j/OpenSpritpreise)";
+
     public async Task<string> GetAsync(string url)
     {
         var client = httpClientFactory.CreateClient();
         client.DefaultRequestHeaders.Add("User-Agent",
-            "Mozilla/5.0 (compatible; AcmeInc/1.0)");
+            AppUserAgent);
         client.Timeout = TimeSpan.FromMilliseconds(8000);
 
         HttpResponseMessage? response = null;

@@ -8,6 +8,7 @@ using ApiClients.Models;
 using Avalonia;
 using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
+using HttpClient;
 using CommunityToolkit.Mvvm.Input;
 using Mapsui;
 using Mapsui.Layers;
@@ -151,7 +152,8 @@ public partial class LocationPickerViewModel : ViewModelBase
         MapControlObj = new MapControl();
 
         // Add OpenStreeMap Layer:
-        MapControlObj.Map.Layers.Add(OpenStreetMap.CreateTileLayer());
+        MapControlObj.Map.Layers.Add(
+            OpenStreetMap.CreateTileLayer(HttpClientRepository.AppUserAgent));
 
         // Limit viewport size to Germany:
         var germanyPanBounds = GetLimitsOfGermany();
