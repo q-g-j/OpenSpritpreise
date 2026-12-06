@@ -29,14 +29,17 @@ public class OpenStreetMapClient(HttpClientRepository httpClientRepository) : IM
             return null;
         }
 
-        var isValidLon = double.TryParse(coordsObject?[0]?.lon?.ToString(), NumberStyles.AllowDecimalPoint,
-            CultureInfo.InvariantCulture, out double lon);
-        var isValidLat = double.TryParse(coordsObject?[0]?.lat?.ToString(), NumberStyles.AllowDecimalPoint,
-            CultureInfo.InvariantCulture, out double lat);
-
-        if (isValidLon && isValidLat)
+        // JToken.ToString() formats numbers with the current culture, so parse
+        // via the numeric cast (same fix as in SuggestAsync, 338a697).
+        try
         {
+            double lon = (double)coordsObject[0].lon;
+            double lat = (double)coordsObject[0].lat;
             coords = new Coords(lat, lon);
+        }
+        catch (Exception)
+        {
+            // Unexpected shape or non-numeric values: no coordinates.
         }
 
         return coords;
