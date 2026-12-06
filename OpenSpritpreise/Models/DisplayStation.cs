@@ -60,11 +60,16 @@ public class DisplayStation
             DistanceInUnit = Distance;
         }
 
-        E5Thousandth = int.Parse(E5.ToString()![4].ToString());
-        E10Thousandth = int.Parse(E10.ToString()![4].ToString());
-        DieselThousandth = int.Parse(Diesel.ToString()![4].ToString());
-        SelectedFuelThousandth = int.Parse(Price.ToString()![4].ToString());
-        Price = double.Parse(Price.ToString()![..4]);
+        // A station may not offer every fuel; thousandths are only shown when
+        // a price exists at all.
+        E5Thousandth = GetThousandth(E5);
+        E10Thousandth = GetThousandth(E10);
+        DieselThousandth = GetThousandth(Diesel);
+        SelectedFuelThousandth = GetThousandth(Price);
+        if (Price is not null)
+        {
+            Price = double.Parse(Price.ToString()![..4]);
+        }
     }
 
     public string Name { get; set; }
@@ -88,6 +93,13 @@ public class DisplayStation
     public int E10Thousandth { get; set; }
     public int DieselThousandth { get; set; }
     public string IsOpen { get; set; }
+
+    private static int GetThousandth(double? price)
+    {
+        return price is not null && price.ToString()!.Length > 4
+            ? int.Parse(price.ToString()![4].ToString())
+            : 0;
+    }
 
     public string GetUriData()
     {

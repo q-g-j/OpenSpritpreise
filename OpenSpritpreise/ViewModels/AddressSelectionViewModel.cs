@@ -8,6 +8,7 @@ using OpenSpritpreise.Store;
 using HttpClient.Exceptions;
 using SettingsHandling.Models;
 using System;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -229,10 +230,35 @@ public partial class AddressSelectionViewModel : ViewModelBase
 
                 if (stations is { Count: > 0 })
                 {
-                    _appStateStore!.Stations = stations;
-                    await SaveCurrentAddressAsync();
-                    _appStateStore.CoordsFromMapClient = null;
-                    _mainNavigationService?.Navigate<ResultsViewModel, CustomCrossFadePageTransition>();
+                    // Never open an empty list: every station has to offer the
+                    // selected fuel, otherwise tell the user instead.
+                    var fuelName = _settings!.GasType switch
+                    {
+                        "E10" => "E10",
+                        "Diesel" => "Diesel",
+                        _ => "E5"
+                    };
+                    var hasMatchingFuel = stations.Any(s => fuelName switch
+                    {
+                        "E10" => s.E10 > 0,
+                        "Diesel" => s.Diesel > 0,
+                        _ => s.E5 > 0
+                    });
+
+                    if (hasMatchingFuel)
+                    {
+                        _appStateStore!.Stations = stations;
+                        await SaveCurrentAddressAsync();
+                        _appStateStore.CoordsFromMapClient = null;
+                        _mainNavigationService?.Navigate<ResultsViewModel, CustomCrossFadePageTransition>();
+                    }
+                    else
+                    {
+                        ShowWarning(
+                            $"Im Umkreis wurden {stations.Count} Tankstellen gefunden, " +
+                            $"aber keine mit {fuelName}!",
+                            5000);
+                    }
                 }
                 else
                 {
