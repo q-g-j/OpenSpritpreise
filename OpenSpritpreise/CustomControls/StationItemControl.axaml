@@ -93,7 +93,7 @@
                             x:Name="StationDistanceBorder"
                             Grid.Column="2"
                             Grid.Row="0"
-                            Background="#FF1B1B1B"
+                            Background="Transparent"
                             BorderBrush="#FF4A4A4A"
                             BorderThickness="1"
                             CornerRadius="50"
