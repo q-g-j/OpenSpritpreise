@@ -18,7 +18,7 @@
         ColumnDefinitions="*"
         RowDefinitions="auto, auto"
         VerticalAlignment="Center"
-        Margin="5, 5, 5, 5">
+        Margin="16, 16, 16, 16">
         <controls:StationCardControl
             Grid.Column="0"
             Grid.Row="0"

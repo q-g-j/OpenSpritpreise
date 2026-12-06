@@ -18,7 +18,7 @@
         <Grid
             ColumnDefinitions="*"
             RowDefinitions="*, auto"
-            Margin="5, 15, 5, 15">
+            Margin="16, 24, 16, 24">
 
             <TransitioningContentControl
                 Grid.Column="0"

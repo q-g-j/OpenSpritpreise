@@ -8,6 +8,22 @@
         <FontFamily x:Key="Normal">/Assets/Fonts/Inter/static/Inter-Regular.ttf#Inter</FontFamily>
         <FontFamily x:Key="SemiBold">/Assets/Fonts/Inter/static/Inter-SemiBold.ttf#Inter</FontFamily>
         <FontFamily x:Key="Mono">/Assets/Fonts/BrutalistMono/BrutalistMono.ttf#Brutalist Mono</FontFamily>
+
+        <!-- Amber accent (design decision 2026-12-06: dark + amber) -->
+        <Color x:Key="SystemAccentColor">#FFA726</Color>
+        <Color x:Key="SystemAccentColorLight1">#FFB74D</Color>
+        <Color x:Key="SystemAccentColorLight2">#FFCC80</Color>
+        <Color x:Key="SystemAccentColorLight3">#FFE0B2</Color>
+        <Color x:Key="SystemAccentColorDark1">#FB8C00</Color>
+        <Color x:Key="SystemAccentColorDark2">#F57C00</Color>
+        <Color x:Key="SystemAccentColorDark3">#EF6C00</Color>
+
+        <SolidColorBrush x:Key="AccentBrush" Color="#FFA726" />
+        <SolidColorBrush x:Key="CardBackground" Color="#FF232323" />
+        <SolidColorBrush x:Key="CardBorder" Color="#FF2F2F2F" />
+        <SolidColorBrush x:Key="FieldBackground" Color="#FF1B1B1B" />
+        <SolidColorBrush x:Key="FieldBorder" Color="#FF3A3A3A" />
+        <SolidColorBrush x:Key="ButtonBackground" Color="#FF2D2D2D" />
     </Application.Resources>
 
     <Application.Styles>
