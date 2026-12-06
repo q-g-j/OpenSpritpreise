@@ -43,6 +43,12 @@
         <Setter Property="BorderBrush" Value="{StaticResource FieldBorder}" />
     </Style>
 
+    <!-- List items fill the list width (cards used to stretch, Fluent2 no longer does) -->
+    <Style Selector="ListBoxItem">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+
     <!-- Suggestion rows: ghost buttons inside the card panel -->
     <Style Selector="Button.suggestion">
         <Setter Property="Background" Value="Transparent" />
