@@ -200,9 +200,7 @@
 		</Grid>
 
 		<ListBox
-            Grid.Column="0"
-            Grid.ColumnSpan="3"
-            Grid.Row="1"
+            Grid.Row="2"
             Classes.fade_out="{Binding ListBoxFadeOut, Mode=OneWay}"
             Classes.fade_in="{Binding ListBoxFadeIn, Mode=OneWay}"
             ItemsSource="{Binding Stations}"
