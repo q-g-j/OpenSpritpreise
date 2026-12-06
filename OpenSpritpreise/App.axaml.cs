@@ -54,6 +54,16 @@ public class App : Application
                     DataContext = _host?.Services.GetService<MainViewModel>()
                 };
                 break;
+            // Avalonia 12: on Android/iOS a second activity instance (e.g. relaunch
+            // from the launcher while the first is still alive) re-enters the
+            // lifetime; a cached MainView would then be attached twice and crash.
+            // MainViewFactory is called per view and must hand out a fresh instance.
+            case IActivityApplicationLifetime activityLifetime:
+                activityLifetime.MainViewFactory = () => new MainView
+                {
+                    DataContext = _host?.Services.GetService<MainViewModel>()
+                };
+                break;
             case ISingleViewApplicationLifetime singleViewPlatform:
                 singleViewPlatform.MainView = new MainView
                 {
