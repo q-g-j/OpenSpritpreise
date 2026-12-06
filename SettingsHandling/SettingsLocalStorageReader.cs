@@ -13,29 +13,29 @@ public class SettingsLocalStorageReader : ISettingsReader
     public Task<Settings?> ReadAsync()
     {
         Settings? settings = null;
-        
+
         try
         {
             double.TryParse(
-                JsLocalStorage.Get("LastKnownLatitude") ?? string.Empty, NumberStyles.AllowDecimalPoint,
+                GetOrEmpty("LastKnownLatitude"), NumberStyles.AllowDecimalPoint,
                 CultureInfo.InvariantCulture,
                 out var lastKnownLatitude);
             double.TryParse(
-                JsLocalStorage.Get("LastKnownLongitude") ?? string.Empty, NumberStyles.AllowDecimalPoint,
+                GetOrEmpty("LastKnownLongitude"), NumberStyles.AllowDecimalPoint,
                 CultureInfo.InvariantCulture,
                 out var lastKnownLongitude);
 
             settings = new Settings
             {
-                TankerkoenigApiKey = JsLocalStorage.Get("TankerkoenigApiKey") ?? "",
-                LastKnownStreet = JsLocalStorage.Get("LastKnownStreet") ?? "",
-                LastKnownPostalCode = JsLocalStorage.Get("LastKnownPostalCode") ?? "",
-                LastKnownCity = JsLocalStorage.Get("LastKnownCity") ?? "",
+                TankerkoenigApiKey = GetOrEmpty("TankerkoenigApiKey"),
+                LastKnownStreet = GetOrEmpty("LastKnownStreet"),
+                LastKnownPostalCode = GetOrEmpty("LastKnownPostalCode"),
+                LastKnownCity = GetOrEmpty("LastKnownCity"),
                 LastKnownLatitude = lastKnownLatitude == 0.0 ? null : lastKnownLatitude,
                 LastKnownLongitude = lastKnownLongitude == 0.0 ? null : lastKnownLongitude,
-                LastKnownRadius = JsLocalStorage.Get("LastKnownRadius") ?? "5",
-                GasType = JsLocalStorage.Get("GasType") ?? "E5",
-                SortBy = JsLocalStorage.Get("SortBy") ?? "Price"
+                LastKnownRadius = GetOrDefault("LastKnownRadius", "5"),
+                GasType = GetOrDefault("GasType", "E5"),
+                SortBy = GetOrDefault("SortBy", "Price")
             };
         }
         catch (Exception)
@@ -44,5 +44,19 @@ public class SettingsLocalStorageReader : ISettingsReader
         }
 
         return Task.FromResult(settings);
+    }
+
+    // Older versions of the writer stored JavaScript nulls verbatim, so
+    // localStorage can still hold the literal string "null"; treat it as empty.
+    private static string GetOrEmpty(string key)
+    {
+        var value = JsLocalStorage.Get(key);
+        return string.IsNullOrEmpty(value) || value == "null" ? string.Empty : value;
+    }
+
+    private static string GetOrDefault(string key, string defaultValue)
+    {
+        var value = GetOrEmpty(key);
+        return value.Length == 0 ? defaultValue : value;
     }
 }
