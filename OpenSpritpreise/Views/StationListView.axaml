@@ -19,8 +19,23 @@
 		<Style Selector="ListBoxItem">
 			<Setter Property="Padding" Value="2"></Setter>
 		</Style>
+		<!-- Fluent2 paints a hover background and lifts list items with a
+		     shadow; both bled past the card edges into the item margins,
+		     so suppress them on the template parts. -->
+		<Style Selector="ListBoxItem /template/ ContentPresenter">
+			<Setter Property="BoxShadow" Value="0 0 0 0 transparent" />
+			<Setter Property="Background" Value="Transparent" />
+		</Style>
+		<Style Selector="ListBoxItem /template/ ContentPresenter Border">
+			<Setter Property="BoxShadow" Value="0 0 0 0 transparent" />
+		</Style>
+		<Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+			<Setter Property="Background" Value="Transparent" />
+		</Style>
 		<Style Selector="ListBox ListBoxItem:selected > controls|StationItemControl Border.border_common">
 			<Setter Property="Background" Value="{StaticResource StationSelectedBackground}" />
+			<Setter Property="BorderBrush" Value="{StaticResource StationSelectedBorder}" />
+			<Setter Property="BorderThickness" Value="1" />
 		</Style>
 		<Style Selector="ListBox ListBoxItem:selected /template/ ContentPresenter">
 			<Setter Property="Background" Value="Transparent" />
@@ -31,6 +46,8 @@
 
 		<Style Selector="ListBox:not(.fade_out):not(.fade_in) ListBoxItem:not(:selected) controls|StationItemControl Border.border_station:pointerover">
 			<Setter Property="Background" Value="{StaticResource StationPointerOverBackground}" />
+			<Setter Property="BorderBrush" Value="{StaticResource StationPointerOverBorder}" />
+			<Setter Property="BorderThickness" Value="1" />
 		</Style>
 
 		<Style Selector="ListBox:not(.fade_out):not(.fade_in) controls|StationItemControl Border.border_station:pointerover Border.border_distance">
