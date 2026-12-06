@@ -42,9 +42,9 @@
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 
         <PackageReference Include="Deadpikle.AvaloniaProgressRing" Version="0.11.0" />
-        <PackageReference Include="Mapsui" Version="5.2.0" />
-        <PackageReference Include="Mapsui.Avalonia" Version="5.2.0" />
-        <PackageReference Include="Mapsui.Extensions" Version="5.2.0" />
+        <PackageReference Include="Mapsui" Version="5.4.0-local" />
+        <PackageReference Include="Mapsui.Avalonia12" Version="5.4.0-local" />
+        <PackageReference Include="Mapsui.Extensions" Version="5.4.0-local" />
         <PackageReference Include="MessageBox.Avalonia" Version="12.1.0" />
         <PackageReference Include="Microsoft.AspNetCore.Components" Version="8.0.6" />
         <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
