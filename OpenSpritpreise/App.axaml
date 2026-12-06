@@ -11,7 +11,7 @@
     </Application.Resources>
 
     <Application.Styles>
-        <FluentTheme />
+        <Fluent2Theme />
         <StyleInclude Source="avares://AvaloniaProgressRing/Styles/ProgressRing.xaml" />
         <StyleInclude Source="/Resources/Colors.axaml" />
         <StyleInclude Source="/Resources/Styles.axaml" />
