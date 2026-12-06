@@ -5,7 +5,7 @@
         <!-- Warm dark card palette that matches the amber accent (06.12.2026):
              the old Azure/LightSteelBlue/Orange belonged to the light theme. -->
         <SolidColorBrush x:Key="StationBackground" Color="#FF262626" />
-        <SolidColorBrush x:Key="StationBackgroundBorder" Color="#FF5C4A22" />
+        <SolidColorBrush x:Key="StationBackgroundBorder" Color="#FF6E5C1B" />
         <SolidColorBrush x:Key="StationPointerOverBackground" Color="#FF383018" />
         <SolidColorBrush x:Key="StationPointerOverBorder" Color="#FF8A6D2E" />
         <SolidColorBrush x:Key="StationSelectedBackground" Color="#FF3A2E1C" />

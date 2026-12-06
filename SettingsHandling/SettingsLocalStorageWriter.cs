@@ -24,6 +24,7 @@ public class SettingsLocalStorageWriter : ISettingsWriter
         JsLocalStorage.Set(nameof(settings.LastKnownRadius), settings.LastKnownRadius ?? string.Empty);
         JsLocalStorage.Set(nameof(settings.SortBy), settings.SortBy ?? string.Empty);
         JsLocalStorage.Set(nameof(settings.GasType), settings.GasType ?? string.Empty);
+        JsLocalStorage.Set(nameof(settings.OpenNowOnly), settings.OpenNowOnly.ToString());
 
         return Task.CompletedTask;
     }
