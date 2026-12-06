@@ -178,13 +178,6 @@
 			IsVisible="{Binding ListBoxGridIsVisible}">
 		</Grid>
 
-		<Grid
-			Name="DummyGrid"
-			Grid.Column="0"
-			Grid.ColumnSpan="3"
-			Grid.Row="1">
-		</Grid>
-
 		<ListBox
             Grid.Column="0"
             Grid.ColumnSpan="3"
@@ -195,7 +188,6 @@
             Background="Transparent"
             SelectionMode="Single"
             HorizontalAlignment="Stretch"
-			Height="{Binding Bounds.Size.Height, ElementName=DummyGrid}"
             SelectedIndex="{Binding SelectedIndex}">
 
 			<ListBox.ItemTemplate>
