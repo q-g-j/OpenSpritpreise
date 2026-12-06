@@ -52,6 +52,7 @@
             <ControlTemplate>
                 <Border
                     x:Name="StationBorder"
+                    HorizontalAlignment="Stretch"
                     Padding="5, 4, 5, 3"
                     Background="{StaticResource StationBackground}"
                     CornerRadius="10"
