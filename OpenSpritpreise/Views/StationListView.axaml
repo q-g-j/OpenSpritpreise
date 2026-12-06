@@ -54,6 +54,14 @@
 			<Setter Property="Background" Value="Transparent" />
 		</Style>
 
+		<!-- Selected items must keep the distance circle transparent too: the
+		     pointerover rule above stops applying once the item is selected
+		     and the pointer leaves, which made the circle flash its dark
+		     default color for a moment at the start of the transition. -->
+		<Style Selector="ListBox ListBoxItem:selected controls|StationItemControl Border.border_distance">
+			<Setter Property="Background" Value="Transparent" />
+		</Style>
+
 		<Style Selector="ListBox.fade_out Border#StationBorder">
 			<Style.Animations>
 				<Animation Duration="{Binding ListBoxFadingDuration}">
