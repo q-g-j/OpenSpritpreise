@@ -73,6 +73,7 @@
             Grid.Column="0"
             Grid.Row="0"
             ColumnDefinitions="Auto, Auto"
+            RowDefinitions="Auto, Auto"
             Margin="10, 0, 0, 10">
 			<StackPanel
                 Grid.Column="0"
@@ -99,11 +100,21 @@
 				<ComboBox
                     Width="130"
                     SelectedIndex="{Binding SelectedSortingIndex}">
+					<ComboBoxItem>Empfohlen</ComboBoxItem>
 					<ComboBoxItem>Firma</ComboBoxItem>
 					<ComboBoxItem>Preis</ComboBoxItem>
 					<ComboBoxItem>Entfernung</ComboBoxItem>
 				</ComboBox>
 			</StackPanel>
+
+			<ToggleSwitch
+                Grid.Row="1"
+                Grid.Column="0"
+                Grid.ColumnSpan="2"
+                Margin="0, 8, 0, 0"
+                IsChecked="{Binding OpenNowOnly}">
+				Jetzt geöffnet
+			</ToggleSwitch>
 		</Grid>
 
 		<Grid

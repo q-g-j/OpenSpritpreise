@@ -13,9 +13,11 @@ public class TankerkönigClient(HttpClientRepository httpClientRepository) : IOp
 {
     public async Task<List<Station>?> GetStationsAsync(string apiKey, Coords coords, int radius)
     {
+        // time (unix seconds) makes Tankerkönig evaluate isOpen for the current moment.
         var url = string.Format(CultureInfo.InvariantCulture,
-            "https://creativecommons.tankerkoenig.de/json/list.php?lat={0}&lng={1}&rad={2}&type=all&apikey={3}",
-            coords.Latitude, coords.Longitude, radius, apiKey);
+            "https://creativecommons.tankerkoenig.de/json/list.php?lat={0}&lng={1}&rad={2}&type=all&time={3}&apikey={4}",
+            coords.Latitude, coords.Longitude, radius,
+            DateTimeOffset.UtcNow.ToUnixTimeSeconds(), apiKey);
 
         var result = string.Empty;
 
