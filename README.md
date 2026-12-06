@@ -1,6 +1,9 @@
 # OpenSpritpreise
 Copyright 2024 Jann Emken
 
+Entwicklung mit Unterstützung von Claude Code (Anthropic); das jeweils
+verwendete Modell steht in der Co-authored-by-Zeile der Commits.
+
 ### Beschreibung
 Eine plattformübergreifende App zur Anzeige von Tankstellen und Spritpreisen in der Nähe (beschränkt auf Deutschland).
 
