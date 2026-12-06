@@ -146,14 +146,23 @@
                                     </TextBlock>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                         <TextBlock
-                                            Text="{Binding Station.E5, StringFormat=0.00, RelativeSource={RelativeSource TemplatedParent}}"
+                                            Text="–"
+                                            IsVisible="{Binding Station.E5, Converter={x:Static ObjectConverters.IsNull}, RelativeSource={RelativeSource TemplatedParent}}"
                                             Classes="price">
                                         </TextBlock>
-                                        <TextBlock
-                                            Text="{Binding Station.E5Thousandth, RelativeSource={RelativeSource TemplatedParent}}"
-                                            Classes="price_thousandth">
-                                        </TextBlock>
-                                        <TextBlock Classes="euro" />
+                                        <StackPanel
+                                            Orientation="Horizontal"
+                                            IsVisible="{Binding Station.E5, Converter={x:Static ObjectConverters.IsNotNull}, RelativeSource={RelativeSource TemplatedParent}}">
+                                            <TextBlock
+                                                Text="{Binding Station.E5, StringFormat=0.00, RelativeSource={RelativeSource TemplatedParent}}"
+                                                Classes="price">
+                                            </TextBlock>
+                                            <TextBlock
+                                                Text="{Binding Station.E5Thousandth, RelativeSource={RelativeSource TemplatedParent}}"
+                                                Classes="price_thousandth">
+                                            </TextBlock>
+                                            <TextBlock Classes="euro" />
+                                        </StackPanel>
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
@@ -171,14 +180,23 @@
                                     </TextBlock>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                         <TextBlock
-                                            Text="{Binding Station.E10, StringFormat=0.00, RelativeSource={RelativeSource TemplatedParent}}"
+                                            Text="–"
+                                            IsVisible="{Binding Station.E10, Converter={x:Static ObjectConverters.IsNull}, RelativeSource={RelativeSource TemplatedParent}}"
                                             Classes="price">
                                         </TextBlock>
-                                        <TextBlock
-                                            Text="{Binding Station.E10Thousandth, RelativeSource={RelativeSource TemplatedParent}}"
-                                            Classes="price_thousandth">
-                                        </TextBlock>
-                                        <TextBlock Classes="euro" />
+                                        <StackPanel
+                                            Orientation="Horizontal"
+                                            IsVisible="{Binding Station.E10, Converter={x:Static ObjectConverters.IsNotNull}, RelativeSource={RelativeSource TemplatedParent}}">
+                                            <TextBlock
+                                                Text="{Binding Station.E10, StringFormat=0.00, RelativeSource={RelativeSource TemplatedParent}}"
+                                                Classes="price">
+                                            </TextBlock>
+                                            <TextBlock
+                                                Text="{Binding Station.E10Thousandth, RelativeSource={RelativeSource TemplatedParent}}"
+                                                Classes="price_thousandth">
+                                            </TextBlock>
+                                            <TextBlock Classes="euro" />
+                                        </StackPanel>
                                     </StackPanel>
                                 </StackPanel>
                             </Border>

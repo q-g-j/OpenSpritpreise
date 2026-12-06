@@ -222,14 +222,24 @@ public partial class StationListViewModel : ViewModelBase
     }
 
     // Stations offering the selected fuel type, optionally limited to open ones.
+    // Only that fuel counts: a rural station with just diesel must not vanish
+    // when E5 is selected, and vice versa.
     private List<DisplayStation> BuildStationsTemp()
     {
         return new List<DisplayStation>(
             _appStateStore!.Stations!
-                .Where(s => s is { E5: > 0, E10: > 0, Diesel: > 0 })
+                .Where(s => HasSelectedFuel(s))
                 .Where(s => !OpenNowOnly || s.IsOpen == true)
                 .Select(station => new DisplayStation(station, _gasType!)));
     }
+
+    private bool HasSelectedFuel(ApiClients.Models.Station station) => _gasType!.ToString() switch
+    {
+        "E5" => station.E5 > 0,
+        "E10" => station.E10 > 0,
+        "Diesel" => station.Diesel > 0,
+        _ => false
+    };
 
     private static double SortKey(DisplayStation s) => s.Price ?? 9999.0;
 
