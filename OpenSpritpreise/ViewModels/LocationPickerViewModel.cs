@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Threading;
 using System.Threading.Tasks;
+using ApiClients;
 using ApiClients.Models;
 using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -34,11 +37,13 @@ public partial class LocationPickerViewModel : ViewModelBase
     public LocationPickerViewModel(
         NavigationService<MainNavigationStore> mainNavigationService,
         AppStateStore appStateStore,
-        ISettingsReader settingsReader)
+        ISettingsReader settingsReader,
+        IMapClient mapClient)
     {
         _mainNavigationService = mainNavigationService;
         _appStateStore = appStateStore;
         _settingsReader = settingsReader;
+        _mapClient = mapClient;
 
         ApplyButtonIsEnabled = _appStateStore.CoordsFromMapClient != null;
 
@@ -59,9 +64,11 @@ public partial class LocationPickerViewModel : ViewModelBase
     private readonly NavigationService<MainNavigationStore>? _mainNavigationService;
     private readonly AppStateStore? _appStateStore;
     private readonly ISettingsReader? _settingsReader;
+    private readonly IMapClient? _mapClient;
     private GenericCollectionLayer<List<IFeature>>? _pinLayer;
     private MPoint? _cachedPoint;
     private MPoint? _cachedMapPoint;
+    private CancellationTokenSource? _suggestCts;
 
     #endregion private fields
 
@@ -70,6 +77,38 @@ public partial class LocationPickerViewModel : ViewModelBase
     [ObservableProperty] private bool _applyButtonIsEnabled;
     [ObservableProperty] private bool _backButtonIsVisible = true;
     [ObservableProperty] private MapControl? _mapControlObj;
+    [ObservableProperty] private string? _searchQuery;
+
+    public ObservableCollection<Suggestion> Suggestions { get; } = new();
+
+    [ObservableProperty] private bool _hasSuggestions;
+
+    partial void OnSearchQueryChanged(string? value)
+    {
+        _ = SuggestDebouncedAsync(value);
+    }
+
+    [RelayCommand]
+    private void SuggestionSelected(Suggestion? suggestion)
+    {
+        if (suggestion == null) return;
+
+        var (worldX, worldY) = SphericalMercator.FromLonLat(suggestion.Coords.Longitude,
+            suggestion.Coords.Latitude);
+        var worldPoint = new MPoint(worldX, worldY);
+        PlacePin(worldPoint);
+
+        if (MapControlObj != null)
+        {
+            const double zoomBox = 0.05;
+            MapControlObj.Map.Navigator.ZoomToBox(
+                new MRect(worldX - zoomBox, worldY - zoomBox, worldX + zoomBox, worldY + zoomBox));
+        }
+
+        _appStateStore!.CoordsFromMapClient = suggestion.Coords;
+        ApplyButtonIsEnabled = true;
+        SearchQuery = string.Empty;
+    }
 
     #endregion bindable properties
 
@@ -168,6 +207,38 @@ public partial class LocationPickerViewModel : ViewModelBase
         SetupMap();
     }
 
+    // Debounced typeahead: waits for a pause in typing, then fetches suggestions.
+    private async Task SuggestDebouncedAsync(string? query)
+    {
+        _suggestCts?.Cancel();
+        var cts = new CancellationTokenSource();
+        _suggestCts = cts;
+
+        try
+        {
+            await Task.Delay(350, cts.Token);
+
+            var suggestions = await _mapClient!.SuggestAsync(query ?? string.Empty);
+            if (cts.Token.IsCancellationRequested) return;
+
+            Suggestions.Clear();
+            foreach (var suggestion in suggestions)
+            {
+                Suggestions.Add(suggestion);
+            }
+
+            HasSuggestions = Suggestions.Count > 0;
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded by a newer query.
+        }
+        catch (Exception)
+        {
+            // Suggestion failures must not break the map view.
+        }
+    }
+
     private static MRect GetLimitsOfGermany()
     {
         var (minX, minY) = SphericalMercator.FromLonLat(5.866240, 47.270111);
@@ -193,6 +264,8 @@ public partial class LocationPickerViewModel : ViewModelBase
 
     public override void Dispose()
     {
+        _suggestCts?.Cancel();
+        _suggestCts?.Dispose();
         MapControlObj!.Tapped -= OnTapped;
         App.GetCurrent().BackPressed -= OnBackPressed;
     }
