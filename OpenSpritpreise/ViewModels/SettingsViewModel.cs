@@ -16,6 +16,7 @@ using OpenSpritpreise.PageTransitions;
 using OpenSpritpreise.Store;
 using SettingsHandling;
 using Serilog;
+using System.Reflection;
 
 namespace OpenSpritpreise.ViewModels;
 
@@ -44,6 +45,10 @@ public partial class SettingsViewModel : ViewModelBase
         }
 
         App.GetCurrent().BackPressed += OnBackPressed;
+
+        var informational = typeof(App).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        _appVersion = informational?.Split('+')[0] ?? "1.0.0";
     }
 
     #endregion constructors
@@ -71,6 +76,8 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private bool _noticeTextIsVisible;
     [ObservableProperty] private bool _progressRingIsActive;
     [ObservableProperty] private bool _cancelButtonIsVisible = true;
+
+    [ObservableProperty] private string _appVersion = string.Empty;
 
     #endregion bindable properties
 
