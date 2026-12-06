@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ApiClients;
 using ApiClients.Models;
+using Avalonia;
 using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -168,10 +169,33 @@ public partial class LocationPickerViewModel : ViewModelBase
         var pointLonLat = _cachedPoint ?? new MPoint(10.447683, 51.163361);
         _cachedMapPoint = SphericalMercator.FromLonLat(pointLonLat);
 
+        // A known location (from settings or the address fields) opens pinned and zoomed.
+        // ZoomToBox needs the control in the visual tree, so defer until attached.
+        if (_cachedPoint != null)
+        {
+            PlacePin(_cachedMapPoint);
+            MapControlObj.AttachedToVisualTree += OnMapAttachedToVisualTree;
+        }
+
         // Disable rotation:
         MapControlObj.Map.Navigator.RotationLock = true;
 
         MapControlObj.Tapped += OnTapped;
+    }
+
+    private void OnMapAttachedToVisualTree(object? sender, EventArgs e)
+    {
+        MapControlObj!.AttachedToVisualTree -= OnMapAttachedToVisualTree;
+        ZoomToCachedPoint();
+    }
+
+    private void ZoomToCachedPoint()
+    {
+        if (_cachedMapPoint == null || MapControlObj == null) return;
+        const double zoomBox = 0.05;
+        MapControlObj.Map.Navigator.ZoomToBox(new MRect(
+            _cachedMapPoint.X - zoomBox, _cachedMapPoint.Y - zoomBox,
+            _cachedMapPoint.X + zoomBox, _cachedMapPoint.Y + zoomBox));
     }
 
     private void PlacePin(MPoint mPoint)
@@ -185,18 +209,22 @@ public partial class LocationPickerViewModel : ViewModelBase
         _pinLayer?.DataHasChanged();
     }
 
-    // Try to get existing coordinates from settings, then from the app state store:
+    // The freshest location wins: the app state store (just geocoded/typed)
+    // before the persisted settings.
     private async Task ProcessSettingsAndState()
     {
-        var settings = await _settingsReader!.ReadAsync();
-        if (settings is { LastKnownLatitude: not null, LastKnownLongitude: not null })
-        {
-            _cachedPoint = new MPoint(settings.LastKnownLongitude.Value, settings.LastKnownLatitude.Value);
-        }
-        else if (_appStateStore!.CoordsFromMapClient != null)
+        if (_appStateStore!.CoordsFromMapClient != null)
         {
             _cachedPoint = new MPoint(_appStateStore.CoordsFromMapClient.Longitude,
                 _appStateStore.CoordsFromMapClient.Latitude);
+        }
+        else
+        {
+            var settings = await _settingsReader!.ReadAsync();
+            if (settings is { LastKnownLatitude: not null, LastKnownLongitude: not null })
+            {
+                _cachedPoint = new MPoint(settings.LastKnownLongitude.Value, settings.LastKnownLatitude.Value);
+            }
         }
     }
 
