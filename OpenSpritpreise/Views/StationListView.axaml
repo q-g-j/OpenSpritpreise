@@ -32,7 +32,11 @@
 		<Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
 			<Setter Property="Background" Value="Transparent" />
 		</Style>
-		<Style Selector="ListBox ListBoxItem:selected > controls|StationItemControl Border.border_common">
+		<!-- :not(.border_distance) keeps the selected rule off the distance
+		     circle: it carries border_common too, so without the exclusion the
+		     selection painted its amber border onto the circle during the
+		     click transition. -->
+		<Style Selector="ListBox ListBoxItem:selected > controls|StationItemControl Border.border_common:not(.border_distance)">
 			<Setter Property="Background" Value="{StaticResource StationSelectedBackground}" />
 			<Setter Property="BorderBrush" Value="{StaticResource StationSelectedBorder}" />
 			<Setter Property="BorderThickness" Value="1" />
