@@ -38,8 +38,11 @@ public class DisplayStation
         }
 
         IsOpen = station.IsOpen!.Value ? "Ja" : "Nein";
+        IsOpenBool = station.IsOpen.Value;
 
-        Price = selectedGasType.ToString() switch
+        SelectedFuel = selectedGasType.ToString();
+
+        Price = SelectedFuel switch
         {
             "E5" => E5,
             "E10" => E10,
@@ -78,6 +81,8 @@ public class DisplayStation
     public double? E5 { get; set; }
     public double? E10 { get; set; }
     public double? Price { get; set; }
+    public string SelectedFuel { get; }
+    public bool IsOpenBool { get; }
     public int SelectedFuelThousandth { get; set; }
     public int E5Thousandth { get; set; }
     public int E10Thousandth { get; set; }
