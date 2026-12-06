@@ -113,11 +113,18 @@ public class OpenStreetMapClient(HttpClientRepository httpClientRepository) : IM
             var coordinates = feature?.geometry?.coordinates;
             if (coordinates == null) continue;
 
-            var isValidLon = double.TryParse(coordinates[0]?.ToString(), NumberStyles.Float,
-                CultureInfo.InvariantCulture, out double lon);
-            var isValidLat = double.TryParse(coordinates[1]?.ToString(), NumberStyles.Float,
-                CultureInfo.InvariantCulture, out double lat);
-            if (!isValidLon || !isValidLat) continue;
+            // JToken.ToString() formats numbers with the current culture (comma as
+            // decimal separator on German systems), so parse via the numeric cast.
+            double lon, lat;
+            try
+            {
+                lon = (double)coordinates[0];
+                lat = (double)coordinates[1];
+            }
+            catch (Exception)
+            {
+                continue;
+            }
 
             var properties = feature.properties;
             var label = BuildLabel(properties);
