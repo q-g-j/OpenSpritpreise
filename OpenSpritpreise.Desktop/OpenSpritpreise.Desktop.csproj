@@ -6,7 +6,7 @@
     <TargetFramework>$(DotNetVersion)</TargetFramework>
     <Nullable>enable</Nullable>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
-    <ApplicationIcon>..\OpenSpritpreise\Assets\avalonia-logo.ico</ApplicationIcon>
+    <ApplicationIcon>..\OpenSpritpreise\Assets\logo.ico</ApplicationIcon>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -26,8 +26,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\OpenSpritpreise\Assets\avalonia-logo.ico">
-      <Link>avalonia-logo.ico</Link>
+    <None Include="..\OpenSpritpreise\Assets\logo.ico">
+      <Link>logo.ico</Link>
     </None>
   </ItemGroup>
 </Project>

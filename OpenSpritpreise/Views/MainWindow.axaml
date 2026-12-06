@@ -10,7 +10,7 @@
         d:DesignHeight="800"
         Width="600"
 		Height="{OnPlatform Windows='800', Linux='800', macOS='800'}"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/logo.ico"
         Title="OpenSpritpreise">
 
 	<Design.DataContext>
