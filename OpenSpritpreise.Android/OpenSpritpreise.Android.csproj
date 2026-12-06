@@ -5,8 +5,10 @@
     <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
     <Nullable>enable</Nullable>
     <ApplicationId>com.qgjsoft.OpenSpritpreise</ApplicationId>
-    <ApplicationVersion>400002</ApplicationVersion>
-    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <!-- Android versionCode scheme: major*1000000 + minor*10000 + patch,
+         so it keeps growing with the SemVer version from Directory.Build.props -->
+    <ApplicationVersion>1010000</ApplicationVersion>
+    <ApplicationDisplayVersion>1.1.0</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
     <Authors>Jann Emken</Authors>
