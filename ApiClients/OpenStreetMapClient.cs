@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using ApiClients.Models;
 using HttpClient;
 using Newtonsoft.Json;
@@ -69,5 +70,95 @@ public class OpenStreetMapClient(HttpClientRepository httpClientRepository) : IM
         }
 
         return new Address(street, city, postalCode, country);
+    }
+
+    // Typeahead suggestions via Photon (same OSM data, built for autocomplete).
+    // Base URL: parameter > environment variable > public service endpoint.
+    private const string DefaultPhotonBaseUrl = "https://photon.komoot.io";
+    private const string PhotonUrlEnvVar = "OPENSPRITPREISE_PHOTON_URL";
+
+    public async Task<List<Suggestion>> SuggestAsync(string query)
+    {
+        var suggestions = new List<Suggestion>();
+
+        if (string.IsNullOrWhiteSpace(query) || query.Trim().Length < 2)
+        {
+            return suggestions;
+        }
+
+        var baseUrl = Environment.GetEnvironmentVariable(PhotonUrlEnvVar);
+        if (string.IsNullOrWhiteSpace(baseUrl))
+        {
+            baseUrl = DefaultPhotonBaseUrl;
+        }
+
+        var url =
+            $"{baseUrl.TrimEnd('/')}/api/?q={Uri.EscapeDataString(query.Trim())}&limit=6&lang=de";
+
+        var result = await httpClientRepository.GetAsync(url);
+        if (string.IsNullOrEmpty(result))
+        {
+            return suggestions;
+        }
+
+        dynamic? geoJson = JsonConvert.DeserializeObject(result);
+        var features = geoJson?.features;
+        if (features == null)
+        {
+            return suggestions;
+        }
+
+        foreach (dynamic feature in features)
+        {
+            var coordinates = feature?.geometry?.coordinates;
+            if (coordinates == null) continue;
+
+            var isValidLon = double.TryParse(coordinates[0]?.ToString(), NumberStyles.Float,
+                CultureInfo.InvariantCulture, out double lon);
+            var isValidLat = double.TryParse(coordinates[1]?.ToString(), NumberStyles.Float,
+                CultureInfo.InvariantCulture, out double lat);
+            if (!isValidLon || !isValidLat) continue;
+
+            var properties = feature.properties;
+            var label = BuildLabel(properties);
+            if (label != null)
+            {
+                suggestions.Add(new Suggestion(label, new Coords(lat, lon)));
+            }
+        }
+
+        return suggestions;
+    }
+
+    private static string? BuildLabel(dynamic? properties)
+    {
+        if (properties == null) return null;
+
+        string? street = properties.street?.ToString();
+        string? houseNumber = properties.housenumber?.ToString();
+        string? postalCode = properties.postcode?.ToString();
+        string? city = properties.city?.ToString();
+
+        var streetLine = street;
+        if (!string.IsNullOrEmpty(streetLine) && !string.IsNullOrEmpty(houseNumber))
+        {
+            streetLine += " " + houseNumber;
+        }
+
+        var placeLine = !string.IsNullOrEmpty(postalCode) ? postalCode + " " : string.Empty;
+        placeLine += city;
+
+        if (!string.IsNullOrEmpty(streetLine) && !string.IsNullOrEmpty(placeLine.Trim()))
+        {
+            return streetLine + ", " + placeLine;
+        }
+
+        var name = properties.name?.ToString();
+        if (!string.IsNullOrEmpty(name))
+        {
+            return !string.IsNullOrEmpty(placeLine.Trim()) ? name + ", " + placeLine : name;
+        }
+
+        return !string.IsNullOrEmpty(placeLine.Trim()) ? placeLine : null;
     }
 }
