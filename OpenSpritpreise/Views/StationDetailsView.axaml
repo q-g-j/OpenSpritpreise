@@ -30,8 +30,7 @@
         <Button
             Grid.Column="0"
             Grid.Row="1"
-            Width="200"
-            HorizontalAlignment="Center"
+            HorizontalAlignment="Stretch"
             HorizontalContentAlignment="Center"
             Content="In Google Maps öffnen"
             Command="{Binding OpenInBrowser}">

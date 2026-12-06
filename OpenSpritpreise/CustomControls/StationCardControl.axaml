@@ -1,6 +1,7 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:controls="using:OpenSpritpreise.CustomControls">
+        xmlns:controls="using:OpenSpritpreise.CustomControls"
+        xmlns:converters="using:OpenSpritpreise.Converters">
 
     <Design.PreviewWith>
         <Grid
@@ -9,48 +10,72 @@
         </Grid>
     </Design.PreviewWith>
 
-    <Style Selector="controls|StationCardControl TextBlock">
-        <Setter Property="VerticalAlignment" Value="Top" />
-        <Setter Property="Foreground" Value="Black" />
-    </Style>
+    <Styles.Resources>
+        <converters:FuelEqualsConverter x:Key="FuelEquals" />
+    </Styles.Resources>
+
     <Style Selector="controls|StationCardControl TextBlock.title">
         <Setter Property="FontFamily" Value="{StaticResource SemiBold}" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontSize" Value="20" />
-        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="19" />
+        <Setter Property="Foreground" Value="#FFF0F0F0" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
-    <Style Selector="controls|StationCardControl TextBlock.label">
-        <Setter Property="FontFamily" Value="{StaticResource SemiBold}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="TextAlignment" Value="Left" />
+    <Style Selector="controls|StationCardControl TextBlock.address">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="#FFA8A8A8" />
+        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
-    <Style Selector="controls|StationCardControl TextBlock.address_data">
-        <Setter Property="Margin" Value="10, 0, 0, 0" />
-        <Setter Property="TextAlignment" Value="Left" />
-    </Style>
-    <Style Selector="controls|StationCardControl TextBlock.price_label">
+    <Style Selector="controls|StationCardControl TextBlock.tile_label">
         <Setter Property="FontFamily" Value="{StaticResource SemiBold}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontSize" Value="18" />
-        <Setter Property="TextAlignment" Value="Left" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="#FF9A9A9A" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
     <Style Selector="controls|StationCardControl TextBlock.price">
-        <Setter Property="Margin" Value="10, 0, 0, 0" />
-        <Setter Property="FontFamily" Value="{StaticResource Normal}" />
-        <Setter Property="FontSize" Value="18" />
-        <Setter Property="TextAlignment" Value="Left" />
+        <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Foreground" Value="#FFF0F0F0" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
     </Style>
     <Style Selector="controls|StationCardControl TextBlock.price_thousandth">
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Margin" Value="0, 0, 0, 0" />
+        <Setter Property="FontFamily" Value="{StaticResource Mono}" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="Foreground" Value="#FFA8A8A8" />
+        <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
     <Style Selector="controls|StationCardControl TextBlock.euro">
-        <Setter Property="Margin" Value="5, 0, 0, 0" />
-        <Setter Property="FontFamily" Value="{StaticResource Normal}" />
-        <Setter Property="FontSize" Value="18" />
-        <Setter Property="TextAlignment" Value="Left" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="#FFA8A8A8" />
         <Setter Property="Text" Value="€" />
+        <Setter Property="Margin" Value="3, 0, 0, 2" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+
+    <!-- Status chips -->
+    <Style Selector="controls|StationCardControl Border.chip">
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="10, 3" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="controls|StationCardControl TextBlock.chip_text">
+        <Setter Property="FontFamily" Value="{StaticResource SemiBold}" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <!-- Fixed-size price tiles -->
+    <Style Selector="controls|StationCardControl Border.tile">
+        <Setter Property="Background" Value="{StaticResource FieldBackground}" />
+        <Setter Property="BorderBrush" Value="{StaticResource FieldBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Height" Value="72" />
+        <Setter Property="Padding" Value="6, 8" />
+    </Style>
+    <Style Selector="controls|StationCardControl Border.tile_selected">
+        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="CornerRadius" Value="10" />
     </Style>
 
     <Style Selector="controls|StationCardControl">
@@ -58,167 +83,150 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <Border
-                    Padding="13"
-                    CornerRadius="10"
-                    Background="{StaticResource StationCardBackground}">
-                    <Grid
-                        ColumnDefinitions="Auto, *"
-                        RowDefinitions="Auto, Auto, Auto, Auto, Auto, Auto, Auto, Auto">
+                    Padding="16"
+                    CornerRadius="14"
+                    Background="{StaticResource CardBackground}"
+                    BorderBrush="{StaticResource CardBorder}"
+                    BorderThickness="1">
+                    <StackPanel Spacing="14">
 
-                        <TextBlock
-                            Grid.Column="0"
-                            Grid.Row="0"
-                            Grid.ColumnSpan="2"
-                            Margin="0, 0, 0, 5"
-                            Text="{Binding Station.Name, RelativeSource={RelativeSource TemplatedParent}}"
-                            Classes="title">
-                        </TextBlock>
-
-                        <Rectangle
-                            Grid.Column="0"
-                            Grid.Row="1"
-                            Grid.ColumnSpan="2"
-                            Margin="5, 5, 5, 10"
-                            Stroke="Black"
-                            StrokeThickness="1"
-                            HorizontalAlignment="Stretch">
-                        </Rectangle>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            Grid.Row="2"
-                            Classes="label"
-                            Text="Firma:">
-                        </TextBlock>
-                        <TextBlock
-                            Grid.Column="1"
-                            Grid.Row="2"
-                            Classes="address_data"
-                            Text="{Binding Station.Brand, RelativeSource={RelativeSource TemplatedParent}}">
-                        </TextBlock>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            Grid.Row="3"
-                            Classes="label"
-                            Text="Straße:">
-                        </TextBlock>
-                        <TextBlock
-                            Grid.Column="1"
-                            Grid.Row="3"
-                            Classes="address_data"
-                            Text="{Binding Station.Street, RelativeSource={RelativeSource TemplatedParent}}">
-                        </TextBlock>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            Grid.Row="4"
-                            Classes="label"
-                            Text="Ort:">
-                        </TextBlock>
-                        <TextBlock
-                            Grid.Column="1"
-                            Grid.Row="4"
-                            Classes="address_data"
-                            Text="{Binding Station.PostalCodeAndCity, RelativeSource={RelativeSource TemplatedParent}}">
-                        </TextBlock>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            Grid.Row="5"
-                            Classes="label"
-                            Text="Geöffnet:">
-                        </TextBlock>
-                        <TextBlock
-                            Grid.Column="1"
-                            Grid.Row="5"
-                            Classes="address_data"
-                            Text="{Binding Station.IsOpen, RelativeSource={RelativeSource TemplatedParent}}">
-                        </TextBlock>
-
-                        <Rectangle
-                            Grid.Column="0"
-                            Grid.Row="6"
-                            Grid.ColumnSpan="2"
-                            Margin="5, 10, 5, 10"
-                            Stroke="Black"
-                            StrokeThickness="1"
-                            HorizontalAlignment="Stretch">
-                        </Rectangle>
-
-                        <Grid
-                            Grid.Column="0"
-                            Grid.Row="7"
-                            Grid.ColumnSpan="2"
-                            ColumnDefinitions="Auto, Auto"
-                            RowDefinitions="Auto, Auto, Auto"
-                            HorizontalAlignment="Center">
-
-                            <TextBlock
-                                Grid.Column="0"
-                                Grid.Row="0"
-                                Classes="price_label"
-                                Text="E5:">
-                            </TextBlock>
+                        <!-- Header: name + address, status chip right -->
+                        <Grid ColumnDefinitions="*, Auto">
                             <StackPanel
-                                Grid.Column="1"
-                                Grid.Row="0"
-                                Orientation="Horizontal">
+                                Grid.Column="0"
+                                Spacing="2"
+                                Margin="0, 0, 10, 0">
                                 <TextBlock
-                                    Classes="price"
-                                    Text="{Binding Station.E5, StringFormat=0.00, RelativeSource={RelativeSource TemplatedParent}}">
+                                    Text="{Binding Station.Name, RelativeSource={RelativeSource TemplatedParent}}"
+                                    Classes="title">
                                 </TextBlock>
                                 <TextBlock
-                                    Classes="price_thousandth"
-                                    Text="{Binding Station.E5Thousandth, RelativeSource={RelativeSource TemplatedParent}}">
+                                    Text="{Binding Station.FullAddress, RelativeSource={RelativeSource TemplatedParent}}"
+                                    Classes="address">
                                 </TextBlock>
-                                <TextBlock Classes="euro" />
                             </StackPanel>
 
-                            <TextBlock
-                                Grid.Column="0"
-                                Grid.Row="1"
-                                Classes="price_label"
-                                Text="E10:">
-                            </TextBlock>
-                            <StackPanel
+                            <Border
                                 Grid.Column="1"
-                                Grid.Row="1"
-                                Orientation="Horizontal">
+                                Classes="chip"
+                                Background="#FF2E5B3A"
+                                IsVisible="{Binding Station.IsOpenBool, RelativeSource={RelativeSource TemplatedParent}}">
                                 <TextBlock
-                                    Classes="price"
-                                    Text="{Binding Station.E10, StringFormat=0.00, RelativeSource={RelativeSource TemplatedParent}}">
+                                    Text="Geöffnet"
+                                    Foreground="#FF9BE3AE"
+                                    Classes="chip_text">
                                 </TextBlock>
-                                <TextBlock
-                                    Classes="price_thousandth"
-                                    Text="{Binding Station.E10Thousandth, RelativeSource={RelativeSource TemplatedParent}}">
-                                </TextBlock>
-                                <TextBlock Classes="euro" />
-                            </StackPanel>
-
-                            <TextBlock
-                                Grid.Column="0"
-                                Grid.Row="2"
-                                Classes="price_label"
-                                Text="Diesel:">
-                            </TextBlock>
-                            <StackPanel
+                            </Border>
+                            <Border
                                 Grid.Column="1"
-                                Grid.Row="2"
-                                Orientation="Horizontal">
+                                Classes="chip"
+                                Background="#FF5B2E2E"
+                                IsVisible="{Binding !Station.IsOpenBool, RelativeSource={RelativeSource TemplatedParent}}">
                                 <TextBlock
-                                    Classes="price"
-                                    Text="{Binding Station.Diesel, StringFormat=0.00, RelativeSource={RelativeSource TemplatedParent}}">
+                                    Text="Geschlossen"
+                                    Foreground="#FFE39B9B"
+                                    Classes="chip_text">
                                 </TextBlock>
-                                <TextBlock
-                                    Classes="price_thousandth"
-                                    Text="{Binding Station.DieselThousandth, RelativeSource={RelativeSource TemplatedParent}}">
-                                </TextBlock>
-                                <TextBlock Classes="euro" />
-                            </StackPanel>
+                            </Border>
                         </Grid>
 
-                    </Grid>
+                        <!-- Price tiles: fixed equal size, selected fuel highlighted -->
+                        <Grid ColumnDefinitions="*, 8, *, 8, *">
+
+                            <Border
+                                Grid.Column="0"
+                                Classes="tile">
+                                <StackPanel
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Spacing="4">
+                                    <TextBlock
+                                        Text="E5"
+                                        Classes="tile_label">
+                                    </TextBlock>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock
+                                            Text="{Binding Station.E5, StringFormat=0.00, RelativeSource={RelativeSource TemplatedParent}}"
+                                            Classes="price">
+                                        </TextBlock>
+                                        <TextBlock
+                                            Text="{Binding Station.E5Thousandth, RelativeSource={RelativeSource TemplatedParent}}"
+                                            Classes="price_thousandth">
+                                        </TextBlock>
+                                        <TextBlock Classes="euro" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border
+                                Grid.Column="2"
+                                Classes="tile">
+                                <StackPanel
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Spacing="4">
+                                    <TextBlock
+                                        Text="E10"
+                                        Classes="tile_label">
+                                    </TextBlock>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock
+                                            Text="{Binding Station.E10, StringFormat=0.00, RelativeSource={RelativeSource TemplatedParent}}"
+                                            Classes="price">
+                                        </TextBlock>
+                                        <TextBlock
+                                            Text="{Binding Station.E10Thousandth, RelativeSource={RelativeSource TemplatedParent}}"
+                                            Classes="price_thousandth">
+                                        </TextBlock>
+                                        <TextBlock Classes="euro" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border
+                                Grid.Column="4"
+                                Classes="tile">
+                                <StackPanel
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Spacing="4">
+                                    <TextBlock
+                                        Text="Diesel"
+                                        Classes="tile_label">
+                                    </TextBlock>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock
+                                            Text="{Binding Station.Diesel, StringFormat=0.00, RelativeSource={RelativeSource TemplatedParent}}"
+                                            Classes="price">
+                                        </TextBlock>
+                                        <TextBlock
+                                            Text="{Binding Station.DieselThousandth, RelativeSource={RelativeSource TemplatedParent}}"
+                                            Classes="price_thousandth">
+                                        </TextBlock>
+                                        <TextBlock Classes="euro" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Amber highlight on the selected fuel's tile -->
+                            <Border
+                                Grid.Column="0"
+                                Classes="tile_selected"
+                                IsVisible="{Binding Station.SelectedFuel, Converter={StaticResource FuelEquals}, ConverterParameter=E5, RelativeSource={RelativeSource TemplatedParent}}">
+                            </Border>
+                            <Border
+                                Grid.Column="2"
+                                Classes="tile_selected"
+                                IsVisible="{Binding Station.SelectedFuel, Converter={StaticResource FuelEquals}, ConverterParameter=E10, RelativeSource={RelativeSource TemplatedParent}}">
+                            </Border>
+                            <Border
+                                Grid.Column="4"
+                                Classes="tile_selected"
+                                IsVisible="{Binding Station.SelectedFuel, Converter={StaticResource FuelEquals}, ConverterParameter=Diesel, RelativeSource={RelativeSource TemplatedParent}}">
+                            </Border>
+                        </Grid>
+
+                    </StackPanel>
                 </Border>
             </ControlTemplate>
         </Setter>
