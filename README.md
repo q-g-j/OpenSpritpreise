@@ -1,52 +1,57 @@
 # OpenSpritpreise
 Copyright 2024 Jann Emken
 
-### Description
-A cross-platform app for listing nearby gas stations and fuel prices (limited to Germany).
+### Beschreibung
+Eine plattformübergreifende App zur Anzeige von Tankstellen und Spritpreisen in der Nähe (beschränkt auf Deutschland).
 
-In-App texts are in German only.
+In-App-Texte sind nur auf Deutsch.
 
-Requires a personal API key from [Tankerkönig.de](http://tankerkoenig.de/). This can be obtained for free [here](https://creativecommons.tankerkoenig.de/) and must be provided once in the app settings.
+Benötigt einen persönlichen API-Key von [Tankerkönig.de](http://tankerkoenig.de/). Dieser kann kostenlos [hier](https://creativecommons.tankerkoenig.de/) bezogen werden und muss einmalig in den App-Einstellungen hinterlegt werden.
 
-The location can be optionally selected on a map.<br/>
-In the Android and iOS versions, the location service can be used to determine the current position.
+Der Ort kann optional auf einer Karte gewählt werden.<br/>
+In den Android- und iOS-Versionen kann der Standortdienst zur Ermittlung der aktuellen Position genutzt werden.
 
-Both for map positioning and after using the location service, the search is done by coordinates instead of the displayed address.
+Sowohl für die Kartenpositionierung als auch nach dem Standortdienst wird die Suche über Koordinaten und nicht über die angezeigte Adresse durchgeführt.
 
-### Supported Platforms
+### Unterstützte Plattformen
 
-|Project Name|Description|
+|Projekt|Beschreibung|
 |-|-|
-|OpenSpritpreise.Desktop|- Windows<br/>- Linux<br/>- MacOS|
-|OpenSpritpreise.Android|Android devices|
+|OpenSpritpreise.Desktop|Windows, Linux, MacOS|
+|OpenSpritpreise.Android|Android-Geräte|
 |OpenSpritpreise.iOS|iPhone / iPad|
-|OpenSpritpreise.Browser|Platform-independent WebAssembly app|
+|OpenSpritpreise.Browser|Plattformunabhängige WebAssembly-App|
 
 ### Downloads
 
-Prebuilt binaries are attached to the [latest release](https://github.com/q-g-j/OpenSpritpreise/releases/latest):
+Fertige Binaries hängen am [letzten Release](https://github.com/q-g-j/OpenSpritpreise/releases/latest):
 
-|File|Platform|
+|Datei|Plattform|
 |-|-|
-|`com.qgjsoft.OpenSpritpreise-Signed.apk`|Android, all CPU architectures|
-|`com.qgjsoft.OpenSpritpreise-arm64-v8a-Signed.apk`|Android ARM 64 bit|
-|`com.qgjsoft.OpenSpritpreise-armeabi-v7a-Signed.apk`|Android ARM 32 bit|
-|`com.qgjsoft.OpenSpritpreise-x86_64-Signed.apk`|Android x86 64 bit|
-|`com.qgjsoft.OpenSpritpreise-x86-Signed.apk`|Android x86 32 bit|
-|`win-x64.zip` / `win-x86.zip`|Windows 64/32 bit, .NET runtime included|
-|`OpenSpritpreise-x86_64.AppImage`|Linux x86 64 bit (32 bit is not supported by .NET)|
+|`com.qgjsoft.OpenSpritpreise-Signed.apk`|Android, alle CPU-Architekturen|
+|`com.qgjsoft.OpenSpritpreise-arm64-v8a-Signed.apk`|Android ARM 64 Bit|
+|`com.qgjsoft.OpenSpritpreise-armeabi-v7a-Signed.apk`|Android ARM 32 Bit|
+|`com.qgjsoft.OpenSpritpreise-x86_64-Signed.apk`|Android x86 64 Bit|
+|`com.qgjsoft.OpenSpritpreise-x86-Signed.apk`|Android x86 32 Bit|
+|`win-x64.zip` / `win-x86.zip`|Windows 64/32 Bit, .NET-Runtime inklusive|
+|`OpenSpritpreise-x86_64.AppImage`|Linux 64 Bit (32 Bit wird von .NET nicht unterstützt)|
 
-### Technical Details
-Written in C# with .NET 10 and the GUI framework [AvaloniaUI](https://github.com/AvaloniaUI/Avalonia) (version 12).
+### Technische Details
 
-The project template used is ```avalonia.xplat``` ([Link](https://github.com/AvaloniaUI/avalonia-dotnet-templates)). This allows executing the same program code (in this project: ```OpenSpritpreise/OpenSpritpreise.csproj```) on different platforms (see [Supported Platforms](https://github.com/q-g-j/OpenSpritpreise#supported-platforms)). The browser version unfortunately still has some minor bugs: in mobile browsers, there may be issues with keyboard input.
+In C# mit .NET 10 und dem GUI-Framework [AvaloniaUI](https://github.com/AvaloniaUI/Avalonia) (Version 12) geschrieben.
 
-The app is implemented using the MVVM pattern and utilizes the source code generators from [CommunityToolkit.Mvvm](https://learn.microsoft.com/en-us/dotnet/communitytoolkit/mvvm/).
+Das verwendete Projekttemplate ist ```avalonia.xplat``` ([Link](https://github.com/AvaloniaUI/avalonia-dotnet-templates)). Damit lässt sich derselbe Programmcode (in diesem Projekt: ```OpenSpritpreise/OpenSpritpreise.csproj```) auf verschiedenen Plattformen ausführen (siehe [Unterstützte Plattformen](#unterstützte-plattformen)). Die Browser-Version hat leider noch einige kleinere Fehler: in mobilen Browsern kann es bei der Tastatureingabe zu Problemen kommen.
 
-For navigation between views, a combination of Avalonia's standard [ViewLocator](https://docs.avaloniaui.net/docs/concepts/view-locator) and a navigation service was used.
+Die App ist nach dem MVVM-Muster implementiert und nutzt die Source-Code-Generatoren von [CommunityToolkit.Mvvm](https://learn.microsoft.com/en-us/dotnet/communitytoolkit/mvvm/).
 
-Most class instances (including Views, ViewModels and services) are resolved using dependency injection. Microsoft's Dependency Injection Service is used for this purpose.
+Für die Navigation zwischen den Views wird eine Kombination aus dem [ViewLocator](https://docs.avaloniaui.net/docs/concepts/view-locator) von Avalonia und einem Navigation-Service verwendet.
 
-As a mapping service, I chose to use OpenStreetMap, as no API keys were required for integration. The integration is done through a control from the package [Mapsui.Avalonia](https://github.com/Mapsui/Mapsui); because the released Mapsui packages did not yet support Avalonia 12, a local build (5.4.0-local) is vendored in the `libs/` folder and referenced via `nuget.config`.
+Die meisten Klasseninstanzen (inklusive Views, ViewModels und Services) werden über Dependency Injection aufgelöst. Dafür wird der Dependency-Injection-Service von Microsoft verwendet.
 
-The browser version initially encountered issues making WebAPI calls via C# code due to security limitations (["CORS"](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS?ref=rowanudell.com)-related) of certain browsers (at least Firefox). To bypass this restriction, I utilized JavaScript code to make those API requests. In .NET, this can be easily achieved by using the .NET [JS-Interop Service](https://learn.microsoft.com/en-us/aspnet/core/blazor/javascript-interoperability/import-export-interop?view=aspnetcore-8.0).
+Als Mapping-Dienst wurde OpenStreetMap gewählt, da für die Integration keine API-Keys nötig sind. Die Einbindung erfolgt über ein Control aus dem Paket [Mapsui.Avalonia](https://github.com/Mapsui/Mapsui); da die veröffentlichten Mapsui-Pakete Avalonia 12 noch nicht unterstützen, liegt ein lokaler Build (5.4.0-local) im Ordner `libs/` und wird über `nuget.config` eingebunden.
+
+Die Browser-Version hatte anfangs Probleme, WebAPI-Aufrufe über C#-Code zu stellen, weil bestimmte Browser (zumindest Firefox) Sicherheitsbeschränkungen (["CORS"](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS?ref=rowanudell.com)) mitbringen. Um diese Einschränkung zu umgehen, werden die API-Anfragen über JavaScript gestellt. In .NET geht das über den [JS-Interop-Service](https://learn.microsoft.com/en-us/aspnet/core/blazor/javascript-interoperability/import-export-interop?view=aspnetcore-8.0).
+
+### Versionierung
+
+Releases tragen semantische Tags (`v<Version>`, aktuell v1.1.0); die Versionsnummer steht zentral in `Directory.Build.props` und wird in den App-Einstellungen angezeigt.
