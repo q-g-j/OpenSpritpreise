@@ -149,6 +149,8 @@ public partial class StationListViewModel : ViewModelBase
 
         _stationsTemp = BuildStationsTemp();
         FadeAndSortStations();
+
+        UpdateSettingsAsync().FireAndForget();
     }
 
     #endregion OnPropertyChanged handlers
@@ -170,6 +172,11 @@ public partial class StationListViewModel : ViewModelBase
         if (!string.IsNullOrEmpty(_settings.GasType))
         {
             _gasType = new GasType(_settings.GasType);
+        }
+
+        if (_settings.OpenNowOnly)
+        {
+            _openNowOnly = true;
         }
 
         var sortingIndex = _sortBy switch
@@ -198,6 +205,7 @@ public partial class StationListViewModel : ViewModelBase
             var settings = await _settingsReader!.ReadAsync();
             settings!.GasType = _gasType!.ToString();
             settings.SortBy = _sortBy;
+            settings.OpenNowOnly = _openNowOnly;
             await _settingsWriter!.WriteAsync(settings);
         }
         catch (Exception)

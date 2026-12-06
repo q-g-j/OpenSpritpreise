@@ -35,7 +35,8 @@ public class SettingsLocalStorageReader : ISettingsReader
                 LastKnownLongitude = lastKnownLongitude == 0.0 ? null : lastKnownLongitude,
                 LastKnownRadius = GetOrDefault("LastKnownRadius", "5"),
                 GasType = GetOrDefault("GasType", "E5"),
-                SortBy = GetOrDefault("SortBy", "Price")
+                SortBy = GetOrDefault("SortBy", "Price"),
+                OpenNowOnly = GetOrEmpty("OpenNowOnly") == "True"
             };
         }
         catch (Exception)

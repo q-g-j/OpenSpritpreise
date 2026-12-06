@@ -11,4 +11,5 @@ public class Settings
     public string? LastKnownRadius { get; set; } = "5";
     public string? GasType { get; set; } = "E5";
     public string? SortBy { get; set; } = "Price";
+    public bool OpenNowOnly { get; set; }
 }
