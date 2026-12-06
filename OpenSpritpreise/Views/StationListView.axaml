@@ -121,15 +121,16 @@
 			<StackPanel
                 Orientation="Horizontal"
                 Spacing="8"
+                Margin="0, -4, 0, 0"
                 HorizontalAlignment="Right">
 				<TextBlock
                     Text="Jetzt geöffnet"
-                    VerticalAlignment="Center">
+                    VerticalAlignment="Center"
+                    Margin="0, 0, 0, 4">
 				</TextBlock>
 				<ToggleSwitch
                     VerticalAlignment="Center"
                     Width="44"
-                    Height="32"
                     IsChecked="{Binding OpenNowOnly}"
                     OnContent=""
                     OffContent="">
