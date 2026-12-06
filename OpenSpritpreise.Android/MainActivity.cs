@@ -15,12 +15,12 @@ namespace OpenSpritpreise.Android;
     MainLauncher = true,
     ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.UiMode,
     ScreenOrientation = ScreenOrientation.Portrait)]
-public class MainActivity : AvaloniaMainActivity<App>
+// Avalonia 12: AvaloniaMainActivity is no longer generic; the Application
+// subclass is discovered from the referenced app assembly by convention.
+// CustomizeAppBuilder was removed from the activity — Inter font styling
+// comes from the app's own Avalonia.Fonts.Inter reference and bundled fonts.
+public class MainActivity : AvaloniaMainActivity
 {
-    protected override AppBuilder CustomizeAppBuilder(AppBuilder builder) =>
-        base.CustomizeAppBuilder(builder)
-            .WithInterFont();
-
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);

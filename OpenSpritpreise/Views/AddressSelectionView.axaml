@@ -1,9 +1,7 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:i="using:Avalonia.Xaml.Interactivity"
-             xmlns:ia="using:Avalonia.Xaml.Interactions.Core"
              xmlns:progRing="using:AvaloniaProgressRing"
              xmlns:vm="using:OpenSpritpreise.ViewModels"
              xmlns:converters="using:OpenSpritpreise.Converters"
@@ -22,11 +20,6 @@
         <converters:RadiusValueConverter x:Key="RadiusValueConverter" />
     </UserControl.Resources>
 
-    <i:Interaction.Behaviors>
-        <ia:EventTriggerBehavior EventName="KeyDown">
-            <ia:InvokeCommandAction Command="{Binding KeyDownCommand}" PassEventArgsToCommand="True" />
-        </ia:EventTriggerBehavior>
-    </i:Interaction.Behaviors>
 
     <ScrollViewer>
         <Grid
@@ -116,18 +109,9 @@
                     Margin="0, 0, 0, 10"
                     AcceptsReturn="False"
                     MaxLines="1"
-                    Text="{Binding Street}">
-
-                    <i:Interaction.Behaviors>
-                        <ia:EventTriggerBehavior EventName="GotFocus">
-                            <ia:InvokeCommandAction Command="{Binding StreetFocusChangedCommand}"
-                                                    CommandParameter="True" />
-                        </ia:EventTriggerBehavior>
-                        <ia:EventTriggerBehavior EventName="LostFocus">
-                            <ia:InvokeCommandAction Command="{Binding StreetFocusChangedCommand}"
-                                                    CommandParameter="False" />
-                        </ia:EventTriggerBehavior>
-                    </i:Interaction.Behaviors>
+                    Text="{Binding Street}"
+                    GotFocus="Street_GotFocus"
+                    LostFocus="Street_LostFocus">
                 </TextBox>
 
                 <!-- Postal code: -->
@@ -145,17 +129,9 @@
                     Margin="0, 0, 0, 10"
                     AcceptsReturn="False"
                     MaxLines="1"
-                    Text="{Binding PostalCode}">
-                    <i:Interaction.Behaviors>
-                        <ia:EventTriggerBehavior EventName="GotFocus">
-                            <ia:InvokeCommandAction Command="{Binding PostalCodeFocusChangedCommand}"
-                                                    CommandParameter="True" />
-                        </ia:EventTriggerBehavior>
-                        <ia:EventTriggerBehavior EventName="LostFocus">
-                            <ia:InvokeCommandAction Command="{Binding PostalCodeFocusChangedCommand}"
-                                                    CommandParameter="False" />
-                        </ia:EventTriggerBehavior>
-                    </i:Interaction.Behaviors>
+                    Text="{Binding PostalCode}"
+                    GotFocus="PostalCode_GotFocus"
+                    LostFocus="PostalCode_LostFocus">
                 </TextBox>
 
                 <!-- City: -->
@@ -171,17 +147,9 @@
                     Margin="0, 0, 0, 10"
                     AcceptsReturn="False"
                     MaxLines="1"
-                    Text="{Binding City}">
-                    <i:Interaction.Behaviors>
-                        <ia:EventTriggerBehavior EventName="GotFocus">
-                            <ia:InvokeCommandAction Command="{Binding CityFocusChangedCommand}"
-                                                    CommandParameter="True" />
-                        </ia:EventTriggerBehavior>
-                        <ia:EventTriggerBehavior EventName="LostFocus">
-                            <ia:InvokeCommandAction Command="{Binding CityFocusChangedCommand}"
-                                                    CommandParameter="False" />
-                        </ia:EventTriggerBehavior>
-                    </i:Interaction.Behaviors>
+                    Text="{Binding City}"
+                    GotFocus="City_GotFocus"
+                    LostFocus="City_LostFocus">
                 </TextBox>
 
                 <!-- Distance: -->

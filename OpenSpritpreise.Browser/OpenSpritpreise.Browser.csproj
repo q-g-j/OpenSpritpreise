@@ -1,15 +1,10 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
 	<PropertyGroup>
 		<OutputType>Exe</OutputType>
 		<TargetFramework>$(DotNetVersion)-browser</TargetFramework>
-		<RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
-		<WasmMainJSPath>wwwroot\main.js</WasmMainJSPath>
-		<WasmRuntimeAssetsLocation>./_framework</WasmRuntimeAssetsLocation>
+		<OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 	</PropertyGroup>
-
-	<ItemGroup>
-		<WasmExtraFilesToDeploy Include="wwwroot\**" />
-	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Avalonia.Browser" Version="$(AvaloniaVersion)" />

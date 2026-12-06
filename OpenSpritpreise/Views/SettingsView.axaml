@@ -1,9 +1,7 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+﻿<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:i="using:Avalonia.Xaml.Interactivity"
-             xmlns:ia="using:Avalonia.Xaml.Interactions.Core"
              xmlns:vm="using:OpenSpritpreise.ViewModels"
              xmlns:progRing="using:AvaloniaProgressRing"
              x:Class="OpenSpritpreise.Views.SettingsView"
@@ -16,16 +14,6 @@
     <Design.DataContext>
         <vm:SettingsViewModel />
     </Design.DataContext>
-
-    <i:Interaction.Behaviors>
-        <ia:EventTriggerBehavior EventName="Initialized">
-            <ia:InvokeCommandAction Command="{Binding InitializedCommand}" />
-        </ia:EventTriggerBehavior>
-
-        <ia:EventTriggerBehavior EventName="KeyDown">
-            <ia:InvokeCommandAction Command="{Binding KeyDownCommand}" PassEventArgsToCommand="True" />
-        </ia:EventTriggerBehavior>
-    </i:Interaction.Behaviors>
 
     <ScrollViewer>
         <Grid
