@@ -56,7 +56,9 @@
     <Style Selector="controls|StationCardControl Border.chip">
         <Setter Property="CornerRadius" Value="10" />
         <Setter Property="Padding" Value="10, 3" />
-        <Setter Property="VerticalAlignment" Value="Center" />
+        <!-- Top-aligned so the chip stays on the first line of the title even when the
+             name wraps; it does not centre against the whole name + address block. -->
+        <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
     <Style Selector="controls|StationCardControl TextBlock.chip_text">
         <Setter Property="FontFamily" Value="{StaticResource SemiBold}" />
@@ -91,44 +93,44 @@
                     <StackPanel Spacing="14">
 
                         <!-- Header: name + address, status chip right -->
-                        <Grid ColumnDefinitions="*, Auto">
-                            <StackPanel
-                                Grid.Column="0"
-                                Spacing="2"
-                                Margin="0, 0, 10, 0">
+                        <StackPanel Spacing="2">
+                            <!-- Chip sits in the title row so it aligns with the first
+                                 line of the name, not with the whole name + address block -->
+                            <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
                                 <TextBlock
+                                    Grid.Column="0"
                                     Text="{Binding Station.Name, RelativeSource={RelativeSource TemplatedParent}}"
                                     Classes="title">
                                 </TextBlock>
-                                <TextBlock
-                                    Text="{Binding Station.FullAddress, RelativeSource={RelativeSource TemplatedParent}}"
-                                    Classes="address">
-                                </TextBlock>
-                            </StackPanel>
 
-                            <Border
-                                Grid.Column="1"
-                                Classes="chip"
-                                Background="#FF2E5B3A"
-                                IsVisible="{Binding Station.IsOpenBool, RelativeSource={RelativeSource TemplatedParent}}">
-                                <TextBlock
-                                    Text="Geöffnet"
-                                    Foreground="#FF9BE3AE"
-                                    Classes="chip_text">
-                                </TextBlock>
-                            </Border>
-                            <Border
-                                Grid.Column="1"
-                                Classes="chip"
-                                Background="#FF5B2E2E"
-                                IsVisible="{Binding !Station.IsOpenBool, RelativeSource={RelativeSource TemplatedParent}}">
-                                <TextBlock
-                                    Text="Geschlossen"
-                                    Foreground="#FFE39B9B"
-                                    Classes="chip_text">
-                                </TextBlock>
-                            </Border>
-                        </Grid>
+                                <Border
+                                    Grid.Column="1"
+                                    Classes="chip"
+                                    Background="#FF2E5B3A"
+                                    IsVisible="{Binding Station.IsOpenBool, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <TextBlock
+                                        Text="Geöffnet"
+                                        Foreground="#FF9BE3AE"
+                                        Classes="chip_text">
+                                    </TextBlock>
+                                </Border>
+                                <Border
+                                    Grid.Column="1"
+                                    Classes="chip"
+                                    Background="#FF5B2E2E"
+                                    IsVisible="{Binding !Station.IsOpenBool, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <TextBlock
+                                        Text="Geschlossen"
+                                        Foreground="#FFE39B9B"
+                                        Classes="chip_text">
+                                    </TextBlock>
+                                </Border>
+                            </Grid>
+                            <TextBlock
+                                Text="{Binding Station.FullAddress, RelativeSource={RelativeSource TemplatedParent}}"
+                                Classes="address">
+                            </TextBlock>
+                        </StackPanel>
 
                         <!-- Price tiles: fixed equal size, selected fuel highlighted -->
                         <Grid ColumnDefinitions="*, 8, *, 8, *">
