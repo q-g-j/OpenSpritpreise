@@ -99,7 +99,7 @@
                             <Grid ColumnDefinitions="*, Auto" ColumnSpacing="10">
                                 <TextBlock
                                     Grid.Column="0"
-                                    Text="{Binding Station.Name, RelativeSource={RelativeSource TemplatedParent}}"
+                                    Text="{Binding Station.Brand, RelativeSource={RelativeSource TemplatedParent}}"
                                     Classes="title">
                                 </TextBlock>
 
