@@ -455,3 +455,9 @@ $RECYCLE.BIN/
 !.vscode/launch.json
 !.vscode/extensions.json
 dist/
+
+# Serena (agent tooling state)
+.serena/
+
+# Lokale Projekt-Notizen für Claude — gehören nicht ins Repo
+CLAUDE.md
