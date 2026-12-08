@@ -10,7 +10,10 @@ Eine C# / Avalonia-basierte  plattformübergreifende App zur Anzeige von Tankste
 Benötigt einen persönlichen API-Key von [Tankerkönig.de](http://tankerkoenig.de/). Dieser kann kostenlos [hier](https://creativecommons.tankerkoenig.de/) bezogen werden und muss einmalig in den App-Einstellungen hinterlegt werden.
 
 Der Ort kann optional auf einer Karte gewählt werden.<br/>
-In den Android- und iOS-Versionen kann der Standortdienst zur Ermittlung der aktuellen Position genutzt werden.
+In den Android- und iOS-Versionen kann der Standortdienst zur Ermittlung der aktuellen Position genutzt werden.<br/><br/>
+Die iOS-Version ist nicht getestet worden und funktioniert möglicherweise nicht wie erwartet.<br/><br/>
+In der Browser-Version kommt es aufgrund eines Avalonia-Bugs auf den getesteten Android-Geräten leider nach wie vor zu Problemen mit dem virtuellen Keyboard. Getestet mit Firefox und Chrome auf Android 15.<br/>
+Die Android-Version ist vom Input-Bug nicht betroffen.
 
 ### Unterstützte Plattformen
 
@@ -18,7 +21,7 @@ In den Android- und iOS-Versionen kann der Standortdienst zur Ermittlung der akt
 |-|-|
 |OpenSpritpreise.Desktop|Windows, Linux, MacOS|
 |OpenSpritpreise.Android|Android-Geräte|
-|OpenSpritpreise.iOS|iPhone / iPad|
+|OpenSpritpreise.iOS|iPhone / iPad (NICHT GETESTET)|
 |OpenSpritpreise.Browser|Plattformunabhängige WebAssembly-App|
 
 ### Downloads
