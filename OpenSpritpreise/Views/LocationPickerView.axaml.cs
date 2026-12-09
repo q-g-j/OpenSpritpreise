@@ -10,4 +10,15 @@ public partial class LocationPickerView : UserControl
     {
         InitializeComponent();
     }
+
+    // Replaces the Avalonia.Xaml.Behaviors EventToCommand wiring (no Avalonia 12
+    // release of that package exists); handlers forward to the same VM commands.
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (DataContext is LocationPickerViewModel vm)
+        {
+            vm.EnterPressedCommand.Execute(e);
+        }
+    }
 }

@@ -84,6 +84,59 @@ public class OpenStreetMapClient(HttpClientRepository httpClientRepository) : IM
         return new Address(street, city, postalCode, country);
     }
 
+    // Full-text geocoding via Nominatim search. Used for Enter-to-jump in the
+    // location picker and as the typeahead fallback when Photon is unreachable.
+    // Nominatim policy: max 1 request/second — callers must throttle.
+    public async Task<List<Suggestion>> SearchFullTextAsync(string query, CancellationToken cancellationToken = default)
+    {
+        var suggestions = new List<Suggestion>();
+
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            return suggestions;
+        }
+
+        var url =
+            $"https://nominatim.openstreetmap.org/search?q={Uri.EscapeDataString(query.Trim())}&format=json&limit=6";
+
+        var result = await httpClientRepository.GetAsync(url, cancellationToken);
+        if (string.IsNullOrEmpty(result))
+        {
+            return suggestions;
+        }
+
+        var results = JsonConvert.DeserializeObject<JArray?>(result);
+        if (results == null)
+        {
+            return suggestions;
+        }
+
+        foreach (JToken item in results)
+        {
+            var lonToken = item["lon"];
+            var latToken = item["lat"];
+            var label = item["display_name"]?.ToString();
+
+            if (lonToken == null || latToken == null || string.IsNullOrEmpty(label))
+            {
+                continue;
+            }
+
+            try
+            {
+                double lon = (double)lonToken;
+                double lat = (double)latToken;
+                suggestions.Add(new Suggestion(label, new Coords(lat, lon)));
+            }
+            catch (Exception)
+            {
+                // Non-numeric coordinates: skip this entry.
+            }
+        }
+
+        return suggestions;
+    }
+
     // Typeahead suggestions via Photon (same OSM data, built for autocomplete).
     // Base URL: parameter > environment variable > public service endpoint.
     private const string DefaultPhotonBaseUrl = "https://photon.komoot.io";

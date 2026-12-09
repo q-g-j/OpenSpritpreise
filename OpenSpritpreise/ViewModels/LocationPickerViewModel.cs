@@ -10,6 +10,7 @@ using Avalonia.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using HttpClient;
 using CommunityToolkit.Mvvm.Input;
+using Serilog;
 using Mapsui;
 using Mapsui.Layers;
 using Mapsui.Limiting;
@@ -71,6 +72,8 @@ public partial class LocationPickerViewModel : ViewModelBase
     private MPoint? _cachedPoint;
     private MPoint? _cachedMapPoint;
     private CancellationTokenSource? _suggestCts;
+    private DateTime _photonBreakerUntilUtc = DateTime.MinValue;
+    private DateTime _lastFallbackSearchUtc = DateTime.MinValue;
 
     #endregion private fields
 
@@ -80,6 +83,14 @@ public partial class LocationPickerViewModel : ViewModelBase
     [ObservableProperty] private bool _backButtonIsVisible = true;
     [ObservableProperty] private MapControl? _mapControlObj;
     [ObservableProperty] private string? _searchQuery;
+    [ObservableProperty] private string? _searchErrorText;
+
+    public bool HasSearchError => !string.IsNullOrWhiteSpace(SearchErrorText);
+
+    partial void OnSearchErrorTextChanged(string? value)
+    {
+        OnPropertyChanged(nameof(HasSearchError));
+    }
 
     public ObservableCollection<Suggestion> Suggestions { get; } = new();
 
@@ -87,6 +98,7 @@ public partial class LocationPickerViewModel : ViewModelBase
 
     partial void OnSearchQueryChanged(string? value)
     {
+        SearchErrorText = null;
         _ = SuggestDebouncedAsync(value);
     }
 
@@ -126,6 +138,66 @@ public partial class LocationPickerViewModel : ViewModelBase
     private void Back()
     {
         OnBackPressed();
+    }
+
+    // Enter in the search box: full-text geocoding via Nominatim (Photon serves
+    // the typeahead only and has had multi-day outages). One clear result jumps
+    // straight back to the address page with the pin set; several results open
+    // as suggestions with the best match pinned; nothing found shows an error.
+    [RelayCommand]
+    private async Task EnterPressed(object? sender)
+    {
+        var e = sender as KeyEventArgs;
+        if (e?.Key is not (Key.Enter or Key.Return)) return;
+
+        var query = SearchQuery?.Trim();
+        if (string.IsNullOrWhiteSpace(query) || query.Length < 2)
+        {
+            SearchErrorText = "Bitte mindestens zwei Zeichen eingeben.";
+            return;
+        }
+
+        _suggestCts?.Cancel();
+        SearchErrorText = null;
+
+        try
+        {
+            var results = await _mapClient!.SearchFullTextAsync(query);
+
+            if (results.Count == 0)
+            {
+                // Stale suggestions from the previous query must not linger
+                // next to the "nothing found" message.
+                Suggestions.Clear();
+                HasSuggestions = false;
+                SearchErrorText = "Keine Adresse gefunden.";
+                return;
+            }
+
+            _appStateStore!.CoordsFromMapClient = results[0].Coords;
+            ApplyButtonIsEnabled = true;
+            PinAndZoomTo(results[0].Coords);
+
+            if (results.Count == 1)
+            {
+                // Unambiguous match: jump straight back to the address page.
+                Apply();
+                return;
+            }
+
+            Suggestions.Clear();
+            foreach (var suggestion in results)
+            {
+                Suggestions.Add(suggestion);
+            }
+
+            HasSuggestions = true;
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Full-text search failed.");
+            SearchErrorText = "Suche fehlgeschlagen.";
+        }
     }
 
     #endregion commands
@@ -200,6 +272,21 @@ public partial class LocationPickerViewModel : ViewModelBase
             _cachedMapPoint.X + zoomBox, _cachedMapPoint.Y + zoomBox));
     }
 
+    // Pins and zooms to arbitrary coordinates (Enter-to-jump and suggestions).
+    private void PinAndZoomTo(Coords coords)
+    {
+        if (MapControlObj == null) return;
+
+        var (worldX, worldY) = SphericalMercator.FromLonLat(coords.Longitude, coords.Latitude);
+        var worldPoint = new MPoint(worldX, worldY);
+        PlacePin(worldPoint);
+
+        const double zoomBox = 0.05;
+        MapControlObj.Map.Navigator.ZoomToBox(
+            new MRect(worldX - zoomBox, worldY - zoomBox,
+                worldX + zoomBox, worldY + zoomBox));
+    }
+
     private void PlacePin(MPoint mPoint)
     {
         _pinLayer?.Features.Clear();
@@ -238,6 +325,9 @@ public partial class LocationPickerViewModel : ViewModelBase
     }
 
     // Debounced typeahead: waits for a pause in typing, then fetches suggestions.
+    // Photon is the primary source; when it fails (it has had multi-day outages)
+    // a circuit breaker skips it for 30 s and Nominatim full-text search steps
+    // in, throttled to its 1 request/second policy.
     private async Task SuggestDebouncedAsync(string? query)
     {
         _suggestCts?.Cancel();
@@ -248,7 +338,34 @@ public partial class LocationPickerViewModel : ViewModelBase
         {
             await Task.Delay(350, cts.Token);
 
-            var suggestions = await _mapClient!.SuggestAsync(query ?? string.Empty, cts.Token);
+            List<Suggestion> suggestions;
+            if (DateTime.UtcNow < _photonBreakerUntilUtc)
+            {
+                suggestions = await FallbackSuggestAsync(query);
+            }
+            else
+            {
+                try
+                {
+                    suggestions = await _mapClient!.SuggestAsync(query ?? string.Empty, cts.Token);
+                    _photonBreakerUntilUtc = DateTime.MinValue;
+                }
+                catch (OperationCanceledException) when (cts.Token.IsCancellationRequested)
+                {
+                    // Superseded by a newer query — nothing to do.
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    // Photon timeout or connection failure (the HTTP client reports
+                    // timeouts as OperationCanceledException, so this catch must not
+                    // rethrow them): open the breaker and fall back to Nominatim.
+                    _photonBreakerUntilUtc = DateTime.UtcNow.AddSeconds(30);
+                    Log.Warning(ex, "Photon suggestions failed — falling back to Nominatim.");
+                    suggestions = await FallbackSuggestAsync(query);
+                }
+            }
+
             if (cts.Token.IsCancellationRequested) return;
 
             Suggestions.Clear();
@@ -263,10 +380,26 @@ public partial class LocationPickerViewModel : ViewModelBase
         {
             // Superseded by a newer query.
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // Suggestion failures must not break the map view.
+            // Suggestion failures must not break the map view — but stay visible.
+            Log.Error(ex, "Address suggestions failed.");
         }
+    }
+
+    // Nominatim fallback for the typeahead: at most one request per 1.2 s
+    // (Nominatim policy: 1 request/second), minimum query length like Photon.
+    private async Task<List<Suggestion>> FallbackSuggestAsync(string? query)
+    {
+        if (query == null || query.Trim().Length < 2) return [];
+
+        if (DateTime.UtcNow - _lastFallbackSearchUtc < TimeSpan.FromSeconds(1.2))
+        {
+            return [];
+        }
+
+        _lastFallbackSearchUtc = DateTime.UtcNow;
+        return await _mapClient!.SearchFullTextAsync(query, CancellationToken.None);
     }
 
     private static MRect GetLimitsOfGermany()
