@@ -25,6 +25,14 @@ public partial class AddressSelectionView : UserControl
         }
     }
 
+    private void Radius_LostFocus(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is AddressSelectionViewModel vm)
+        {
+            vm.RadiusValidatedCommand.Execute(null);
+        }
+    }
+
     private void Street_GotFocus(object? sender, RoutedEventArgs e) => SetFocus(vm => vm.StreetFocusChangedCommand, "True");
 
     private void Street_LostFocus(object? sender, RoutedEventArgs e) => SetFocus(vm => vm.StreetFocusChangedCommand, "False");

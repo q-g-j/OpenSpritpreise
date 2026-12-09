@@ -1,4 +1,4 @@
-<Styles xmlns="https://github.com/avaloniaui"
+﻿<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:OpenSpritpreise.CustomControls">
 
@@ -81,11 +81,13 @@
                             Grid.Row="0">
                             <TextBlock
                                 Text="{Binding Station.Brand, RelativeSource={RelativeSource TemplatedParent}}"
+                                TextTrimming="CharacterEllipsis"
                                 Classes="brand">
                             </TextBlock>
                             <TextBlock
                                 Margin="0, 3, 0, 0"
                                 Text="{Binding Station.FullAddress, RelativeSource={RelativeSource TemplatedParent}}"
+                                TextTrimming="CharacterEllipsis"
                                 Classes="full_address">
                             </TextBlock>
                         </StackPanel>
@@ -103,7 +105,7 @@
                             <StackPanel
                                 VerticalAlignment="Center">
                                 <TextBlock
-                                    Text="{Binding Station.DistanceInUnit, RelativeSource={RelativeSource TemplatedParent}}"
+                                    Text="{Binding Station.DistanceInUnit, RelativeSource={RelativeSource TemplatedParent}, StringFormat=0}"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     Classes="distance">

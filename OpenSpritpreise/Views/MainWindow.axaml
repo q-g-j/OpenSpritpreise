@@ -1,4 +1,4 @@
-<Window xmlns="https://github.com/avaloniaui"
+﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -8,8 +8,10 @@
         mc:Ignorable="d"
         d:DesignWidth="400"
         d:DesignHeight="800"
+        MinWidth="420"
+        MinHeight="560"
         Width="600"
-		Height="{OnPlatform Windows='800', Linux='800', macOS='800'}"
+		Height="800"
         Icon="/Assets/logo.ico"
         Title="OpenSpritpreise">
 

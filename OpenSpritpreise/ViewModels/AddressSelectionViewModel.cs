@@ -91,6 +91,7 @@ public partial class AddressSelectionViewModel : ViewModelBase
     [ObservableProperty] private string _postalCode = string.Empty;
     [ObservableProperty] private string _city = string.Empty;
     [ObservableProperty] private string _radius = "5";
+    [ObservableProperty] private double _radiusValue = 5;
     [ObservableProperty] private string? _mapCoordinates;
     [ObservableProperty] private bool _mapCoordinatesIsVisible;
     [ObservableProperty] private bool _geolocationButtonIsVisible;
@@ -192,16 +193,9 @@ public partial class AddressSelectionViewModel : ViewModelBase
     [RelayCommand]
     private async Task Search()
     {
-        if (Radius == "0")
+        if (!int.TryParse(Radius, out var radiusInt) || radiusInt < 1 || radiusInt > 40)
         {
-            ShowWarning("Der Umkreis muss mindestens 1 km betragen!", 5000);
-            return;
-        }
-
-        var isDigit = int.TryParse(Radius, out int _);
-        if (!isDigit)
-        {
-            ShowWarning("Ungültige Eingabe für den Umkreis!", 5000);
+            RadiusValidated();
             return;
         }
 
@@ -223,7 +217,7 @@ public partial class AddressSelectionViewModel : ViewModelBase
             if (coords != null)
             {
                 var stations =
-                    await _gasPricesClient?.GetStationsAsync(_settings!.TankerkoenigApiKey!, coords, RadiusInt)!;
+                    await _gasPricesClient?.GetStationsAsync(_settings!.TankerkoenigApiKey!, coords, radiusInt)!;
 
                 if (stations is { Count: > 0 })
                 {
@@ -288,6 +282,33 @@ public partial class AddressSelectionViewModel : ViewModelBase
         return Search();
     }
 
+    // Validates the radius text box (LostFocus, and before searching): warn
+    // on unusable input and canonicalize to the 1..40 km range.
+    [RelayCommand]
+    private void RadiusValidated()
+    {
+        if (!int.TryParse(Radius, out var parsed))
+        {
+            ShowWarning("Ungültige Eingabe für den Umkreis!", 5000);
+            Radius = ((int)Math.Round(RadiusValue)).ToString();
+            return;
+        }
+
+        if (parsed < 1)
+        {
+            ShowWarning("Der Umkreis muss mindestens 1 km betragen!", 5000);
+            parsed = 1;
+        }
+        else if (parsed > 40)
+        {
+            ShowWarning("Der Umkreis darf höchstens 40 km betragen!", 5000);
+            parsed = 40;
+        }
+
+        Radius = parsed.ToString();
+        RadiusValue = parsed;
+    }
+
     #endregion commands
 
     #region OnPropertyChangedHandlers
@@ -295,6 +316,15 @@ public partial class AddressSelectionViewModel : ViewModelBase
     partial void OnStreetChanged(string value) => ResetCachedCoords();
     partial void OnCityChanged(string value) => ResetCachedCoords();
     partial void OnPostalCodeChanged(string value) => ResetCachedCoords();
+
+    // While dragging, the slider is canonical and the text box follows. Typed
+    // text is NOT pushed to the slider live — invalid or out-of-range input
+    // stays in the box until RadiusValidated (LostFocus/Search) warns and
+    // canonicalizes, instead of being silently rewritten by slider clamping.
+    partial void OnRadiusValueChanged(double value)
+    {
+        Radius = ((int)Math.Round(value)).ToString();
+    }
 
     #endregion OnPropertyChangedHandlers
 
@@ -339,6 +369,13 @@ public partial class AddressSelectionViewModel : ViewModelBase
         else if (_settings is { LastKnownRadius: not null })
         {
             Radius = _settings.LastKnownRadius;
+        }
+
+        // Sync the slider only for values it can represent; anything else
+        // stays in the text box and is caught by RadiusValidated/Search.
+        if (int.TryParse(Radius, out var radiusFromSettings) && radiusFromSettings is >= 1 and <= 40)
+        {
+            RadiusValue = radiusFromSettings;
         }
 
         if (_appStateStore?.CoordsFromMapClient != null) return;
