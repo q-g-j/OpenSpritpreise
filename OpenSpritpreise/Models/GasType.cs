@@ -2,8 +2,5 @@
 
 public class GasType(string? name)
 {
-    public override string? ToString()
-    {
-        return name;
-    }
+    public override string ToString() => name ?? string.Empty;
 }
