@@ -95,6 +95,7 @@ public partial class StationListViewModel : ViewModelBase
     [ObservableProperty] private bool _listBoxFadeIn;
     [ObservableProperty] private bool _listBoxGridIsVisible;
     [ObservableProperty] private bool _openNowOnly;
+    [ObservableProperty] private bool _isListInitialized;
 
     #endregion bindable properties
 
@@ -174,10 +175,10 @@ public partial class StationListViewModel : ViewModelBase
             _gasType = new GasType(_settings.GasType);
         }
 
-        if (_settings.OpenNowOnly)
-        {
-            _openNowOnly = true;
-        }
+        // Through the generated property so the bound switch updates even when
+        // the settings read completes after the view was bound. The
+        // _isFirstRun guard keeps this from triggering a rebuild/write.
+        OpenNowOnly = _settings.OpenNowOnly;
 
         var sortingIndex = _sortBy switch
         {
@@ -196,6 +197,7 @@ public partial class StationListViewModel : ViewModelBase
         FadeAndSortStations();
 
         _isFirstRun = false;
+        IsListInitialized = true;
     }
 
     private async Task UpdateSettingsAsync()
@@ -205,7 +207,7 @@ public partial class StationListViewModel : ViewModelBase
             var settings = await _settingsReader!.ReadAsync();
             settings!.GasType = _gasType!.ToString();
             settings.SortBy = _sortBy;
-            settings.OpenNowOnly = _openNowOnly;
+            settings.OpenNowOnly = OpenNowOnly;
             await _settingsWriter!.WriteAsync(settings);
         }
         catch (Exception)
