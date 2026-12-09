@@ -1,6 +1,7 @@
 ﻿using HttpClient.Exceptions;
 using System;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace HttpClient;
@@ -12,7 +13,7 @@ public class HttpClientRepository(IHttpClientFactory httpClientFactory)
     public const string AppUserAgent =
         "OpenSpritpreise/1.0 (https://github.com/q-g-j/OpenSpritpreise)";
 
-    public async Task<string> GetAsync(string url)
+    public async Task<string> GetAsync(string url, CancellationToken cancellationToken = default)
     {
         var client = httpClientFactory.CreateClient();
         client.DefaultRequestHeaders.Add("User-Agent",
@@ -23,11 +24,16 @@ public class HttpClientRepository(IHttpClientFactory httpClientFactory)
 
         try
         {
-            response = await client.GetAsync(url);
+            response = await client.GetAsync(url, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            // Cancellation is not a connection error — let it through as-is.
+            throw;
         }
         catch (Exception ex)
         {
-            throw new HttpClientException(ex.Message);
+            throw new HttpClientException(ex.Message, ex);
         }
 
         if (!response.IsSuccessStatusCode)
@@ -35,6 +41,6 @@ public class HttpClientRepository(IHttpClientFactory httpClientFactory)
             throw new BadStatuscodeException(response.StatusCode, response.ReasonPhrase!);
         }
 
-        return await response.Content.ReadAsStringAsync();
+        return await response.Content.ReadAsStringAsync(cancellationToken);
     }
 }
