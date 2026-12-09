@@ -3,6 +3,6 @@
     <Nullable>enable</Nullable>
     <DotNetVersion>net10.0</DotNetVersion>
     <AvaloniaVersion>12.2.1</AvaloniaVersion>
-    <Version>1.1.2</Version>
+    <Version>1.1.3</Version>
   </PropertyGroup>
 </Project>
