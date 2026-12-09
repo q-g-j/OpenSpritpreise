@@ -3,10 +3,17 @@
 	<uses-permission android:name="android.permission.INTERNET" />
 	<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 	<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-	<uses-permission android:name="android.permission.ACCESS_MOCK_LOCATION" />
-	<uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 	<uses-feature android:name="android.hardware.location" android:required="false" />
 	<uses-feature android:name="android.hardware.location.gps" android:required="false" />
 	<uses-feature android:name="android.hardware.location.network" android:required="false" />
-	<application android:label="OpenSpritpreise" android:icon="@drawable/Icon" />
+	<!-- Android 11+ package visibility: map links open in the browser -->
+	<queries>
+		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="http" />
+			<data android:scheme="https" />
+		</intent>
+	</queries>
+	<!-- The app data holds the Tankerkönig API key: keep it out of cloud backups -->
+	<application android:label="OpenSpritpreise" android:icon="@drawable/Icon" android:allowBackup="false" />
 </manifest>
