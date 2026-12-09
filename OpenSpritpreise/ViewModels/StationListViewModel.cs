@@ -203,7 +203,7 @@ public partial class StationListViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Tankstellen-Initialisierung fehlgeschlagen.");
+            Log.Error(ex, "Station list initialization failed.");
         }
         finally
         {
@@ -240,7 +240,7 @@ public partial class StationListViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "Settings konnten nicht gespeichert werden.");
+            Log.Warning(ex, "Settings could not be saved.");
         }
     }
 

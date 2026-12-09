@@ -11,7 +11,7 @@ public static class TaskExtensions
     public static void FireAndForget(this Task task)
     {
         task.ContinueWith(
-            t => Log.Error(t.Exception, "Hintergrund-Task fehlgeschlagen."),
+            t => Log.Error(t.Exception, "Background task failed."),
             CancellationToken.None,
             TaskContinuationOptions.OnlyOnFaulted,
             TaskScheduler.Default);

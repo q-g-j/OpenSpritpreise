@@ -340,7 +340,7 @@ public partial class AddressSelectionViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Adressseiten-Initialisierung fehlgeschlagen.");
+            Log.Error(ex, "Address page initialization failed.");
         }
     }
 
