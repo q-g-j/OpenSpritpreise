@@ -214,7 +214,14 @@
                                         Text="Diesel"
                                         Classes="tile_label">
                                     </TextBlock>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <TextBlock
+                                        Text="–"
+                                        IsVisible="{Binding Station.Diesel, Converter={x:Static ObjectConverters.IsNull}, RelativeSource={RelativeSource TemplatedParent}}"
+                                        Classes="price"
+                                    ></TextBlock>
+                                    <StackPanel
+                                        Orientation="Horizontal"
+                                        IsVisible="{Binding Station.Diesel, Converter={x:Static ObjectConverters.IsNotNull}, RelativeSource={RelativeSource TemplatedParent}}">
                                         <TextBlock
                                             Text="{Binding Station.Diesel, StringFormat=0.00, RelativeSource={RelativeSource TemplatedParent}}"
                                             Classes="price">

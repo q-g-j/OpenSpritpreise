@@ -23,7 +23,7 @@
         <!-- Address search with typeahead suggestions: -->
         <TextBox
             Grid.Row="0"
-            Watermark="Adresse suchen…"
+            PlaceholderText="Adresse suchen…"
             AcceptsReturn="False"
             MaxLines="1"
             Margin="0, 0, 0, 8"
