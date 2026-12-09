@@ -140,16 +140,24 @@ public partial class LocationPickerViewModel : ViewModelBase
         OnBackPressed();
     }
 
-    // Enter in the search box: full-text geocoding via Nominatim (Photon serves
-    // the typeahead only and has had multi-day outages). One clear result jumps
-    // straight back to the address page with the pin set; several results open
-    // as suggestions with the best match pinned; nothing found shows an error.
+    // Full-text search via Nominatim (Photon serves the typeahead only and has
+    // had multi-day outages). One clear result jumps straight back to the
+    // address page with the pin set; several results open as suggestions with
+    // the best match pinned; nothing found shows an error. Triggered by Enter
+    // in the search box and by the search button next to it.
+    [RelayCommand]
+    private Task Search() => SearchInternalAsync();
+
     [RelayCommand]
     private async Task EnterPressed(object? sender)
     {
         var e = sender as KeyEventArgs;
         if (e?.Key is not (Key.Enter or Key.Return)) return;
+        await SearchInternalAsync();
+    }
 
+    private async Task SearchInternalAsync()
+    {
         var query = SearchQuery?.Trim();
         if (string.IsNullOrWhiteSpace(query) || query.Length < 2)
         {
