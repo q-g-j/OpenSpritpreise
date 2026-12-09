@@ -3,28 +3,30 @@ using System.Collections.Generic;
 using ApiClients.Models;
 using HttpClient;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Globalization;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace ApiClients;
 
 public class OpenStreetMapClient(HttpClientRepository httpClientRepository) : IMapClient
 {
-    public async Task<Coords?> GetCoordsAsync(Address address)
+    public async Task<Coords?> GetCoordsAsync(Address address, CancellationToken cancellationToken = default)
     {
         Coords? coords = null;
         var url =
             $"https://nominatim.openstreetmap.org/search?q={address.GetUriData()}&format=json&polygon=1&addressdetails=1";
 
-        var result = await httpClientRepository.GetAsync(url);
+        var result = await httpClientRepository.GetAsync(url, cancellationToken);
 
         if (string.IsNullOrEmpty(result))
         {
             return null;
         }
 
-        dynamic? coordsObject = JsonConvert.DeserializeObject(result);
-        if (coordsObject?.Count == 0)
+        var coordsArray = JsonConvert.DeserializeObject<JArray?>(result);
+        if (coordsArray == null || coordsArray.Count == 0)
         {
             return null;
         }
@@ -33,8 +35,15 @@ public class OpenStreetMapClient(HttpClientRepository httpClientRepository) : IM
         // via the numeric cast (same fix as in SuggestAsync, 338a697).
         try
         {
-            double lon = (double)coordsObject[0].lon;
-            double lat = (double)coordsObject[0].lat;
+            var lonToken = coordsArray[0]["lon"];
+            var latToken = coordsArray[0]["lat"];
+            if (lonToken == null || latToken == null)
+            {
+                return null;
+            }
+
+            double lon = (double)lonToken;
+            double lat = (double)latToken;
             coords = new Coords(lat, lon);
         }
         catch (Exception)
@@ -45,13 +54,13 @@ public class OpenStreetMapClient(HttpClientRepository httpClientRepository) : IM
         return coords;
     }
 
-    public async Task<Address?> GetAddressAsync(Coords coords)
+    public async Task<Address?> GetAddressAsync(Coords coords, CancellationToken cancellationToken = default)
     {
         var url = string.Format(CultureInfo.InvariantCulture,
             "https://nominatim.openstreetmap.org/reverse?lat={0}&lon={1}&format=geocodejson&addressdetails=1",
             coords.Latitude, coords.Longitude);
 
-        var result = await httpClientRepository.GetAsync(url);
+        var result = await httpClientRepository.GetAsync(url, cancellationToken);
 
         if (string.IsNullOrEmpty(result))
         {
@@ -80,7 +89,7 @@ public class OpenStreetMapClient(HttpClientRepository httpClientRepository) : IM
     private const string DefaultPhotonBaseUrl = "https://photon.komoot.io";
     private const string PhotonUrlEnvVar = "OPENSPRITPREISE_PHOTON_URL";
 
-    public async Task<List<Suggestion>> SuggestAsync(string query)
+    public async Task<List<Suggestion>> SuggestAsync(string query, CancellationToken cancellationToken = default)
     {
         var suggestions = new List<Suggestion>();
 
@@ -98,7 +107,7 @@ public class OpenStreetMapClient(HttpClientRepository httpClientRepository) : IM
         var url =
             $"{baseUrl.TrimEnd('/')}/api/?q={Uri.EscapeDataString(query.Trim())}&limit=6&lang=de";
 
-        var result = await httpClientRepository.GetAsync(url);
+        var result = await httpClientRepository.GetAsync(url, cancellationToken);
         if (string.IsNullOrEmpty(result))
         {
             return suggestions;
@@ -129,7 +138,7 @@ public class OpenStreetMapClient(HttpClientRepository httpClientRepository) : IM
                 continue;
             }
 
-            var properties = feature.properties;
+            var properties = feature?.properties;
             var label = BuildLabel(properties);
             if (label != null)
             {

@@ -1,9 +1,11 @@
 ﻿using System;
 using ApiClients.Models;
 using HttpClient;
+using HttpClient.Exceptions;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading;
 using System.Threading.Tasks;
 using BrowserInterop;
 
@@ -11,7 +13,8 @@ namespace ApiClients;
 
 public class TankerkönigClient(HttpClientRepository httpClientRepository) : IOpenSpritpreiseClient
 {
-    public async Task<List<Station>?> GetStationsAsync(string apiKey, Coords coords, int radius)
+    public async Task<List<Station>?> GetStationsAsync(string apiKey, Coords coords, int radius,
+        CancellationToken cancellationToken = default)
     {
         // time (unix seconds) makes Tankerkönig evaluate isOpen for the current moment.
         var url = string.Format(CultureInfo.InvariantCulture,
@@ -19,23 +22,15 @@ public class TankerkönigClient(HttpClientRepository httpClientRepository) : IOp
             coords.Latitude, coords.Longitude, radius,
             DateTimeOffset.UtcNow.ToUnixTimeSeconds(), apiKey);
 
-        var result = string.Empty;
+        string result;
 
-        try
+        if (OperatingSystem.IsBrowser())
         {
-            if (OperatingSystem.IsBrowser())
-            {
-                result = await JsWebApiClient.GetAsync(url);
-            }
-            else
-            {
-                result = await httpClientRepository.GetAsync(url);
-            }
+            result = await JsWebApiClient.GetAsync(url);
         }
-        catch
+        else
         {
-            Console.WriteLine(result);
-            throw;
+            result = await httpClientRepository.GetAsync(url, cancellationToken);
         }
 
         if (string.IsNullOrEmpty(result))
@@ -45,7 +40,21 @@ public class TankerkönigClient(HttpClientRepository httpClientRepository) : IOp
 
         dynamic? jsonObject = JsonConvert.DeserializeObject(result);
 
-        if (jsonObject == null || jsonObject?.stations == null) return null;
+        if (jsonObject == null) return null;
+
+        // Tankerkönig signals rejections (invalid key, rate limit) with ok:false
+        // plus an error message instead of a stations list — surface the reason
+        // instead of pretending the area simply has no stations. (The null-state
+        // of the dynamic root can't be tracked by the compiler; it was checked
+        // above.)
+        dynamic? okToken = jsonObject!.ok;
+        if (okToken != null && !okToken.ToBool())
+        {
+            var errorMessage = jsonObject!.error?.message?.ToString() ?? "Unbekannter Fehler";
+            throw new HttpClientException("Tankerkönig-API: " + errorMessage);
+        }
+
+        if (jsonObject!.stations == null) return null;
 
         var stations = new List<Station>();
         var stationsObject = JsonConvert.DeserializeObject<List<dynamic>>(jsonObject?.stations.ToString());
