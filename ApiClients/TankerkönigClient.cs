@@ -3,6 +3,7 @@ using ApiClients.Models;
 using HttpClient;
 using HttpClient.Exceptions;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
@@ -38,26 +39,27 @@ public class TankerkönigClient(HttpClientRepository httpClientRepository) : IOp
             return null;
         }
 
-        dynamic? jsonObject = JsonConvert.DeserializeObject(result);
+        var root = JsonConvert.DeserializeObject<JObject?>(result);
 
-        if (jsonObject == null) return null;
+        if (root == null) return null;
 
         // Tankerkönig signals rejections (invalid key, rate limit) with ok:false
         // plus an error message instead of a stations list — surface the reason
-        // instead of pretending the area simply has no stations. (The null-state
-        // of the dynamic root can't be tracked by the compiler; it was checked
-        // above.)
-        dynamic? okToken = jsonObject!.ok;
-        if (okToken != null && !okToken.ToBool())
+        // instead of pretending the area simply has no stations.
+        var okToken = root["ok"];
+        if (okToken != null && !(bool)okToken)
         {
-            var errorMessage = jsonObject!.error?.message?.ToString() ?? "Unbekannter Fehler";
+            var errorMessage = root["error"]?["message"]?.ToString() ?? "Unbekannter Fehler";
             throw new HttpClientException("Tankerkönig-API: " + errorMessage);
         }
 
-        if (jsonObject!.stations == null) return null;
+        var stationsToken = root["stations"];
+        if (stationsToken == null) return null;
 
         var stations = new List<Station>();
-        var stationsObject = JsonConvert.DeserializeObject<List<dynamic>>(jsonObject?.stations.ToString());
+        var stationsObject = JsonConvert.DeserializeObject<List<dynamic>>(stationsToken.ToString());
+        if (stationsObject == null) return null;
+
         foreach (var station in stationsObject)
         {
             var stationModel = new Station
