@@ -20,15 +20,33 @@
         Margin="16, 24, 16, 24"
         RowDefinitions="auto, auto, auto, *, auto, auto">
 
-        <!-- Address search with typeahead suggestions: -->
-        <TextBox
-            Grid.Row="0"
-            PlaceholderText="Adresse suchen…"
-            AcceptsReturn="False"
-            MaxLines="1"
-            Margin="0, 0, 0, 8"
-            Text="{Binding SearchQuery}">
-        </TextBox>
+        <!-- Address search with typeahead suggestions; the button repeats the
+             Enter search (Material search icon, amber like every other button): -->
+        <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0, 0, 0, 8">
+            <TextBox
+                Grid.Column="0"
+                PlaceholderText="Adresse suchen…"
+                AcceptsReturn="False"
+                MaxLines="1"
+                Text="{Binding SearchQuery}">
+            </TextBox>
+            <Button
+                Grid.Column="1"
+                Margin="6, 0, 0, 0"
+                Width="40"
+                Padding="0"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                Command="{Binding SearchCommand}"
+                ToolTip.Tip="Suchen">
+                <Path
+                    Width="20"
+                    Height="20"
+                    Stretch="Uniform"
+                    Fill="#FF1F1F1F"
+                    Data="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+            </Button>
+        </Grid>
 
         <Border
             Grid.Row="1"
