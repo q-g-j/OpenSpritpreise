@@ -461,3 +461,4 @@ dist/
 
 # Lokale Projekt-Notizen für Claude — gehören nicht ins Repo
 CLAUDE.md
+tools/serve-wasm.py
