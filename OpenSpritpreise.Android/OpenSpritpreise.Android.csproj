@@ -7,8 +7,8 @@
     <ApplicationId>com.qgjsoft.OpenSpritpreise</ApplicationId>
     <!-- Android versionCode scheme: major*1000000 + minor*10000 + patch,
          so it keeps growing with the SemVer version from Directory.Build.props -->
-    <ApplicationVersion>1010002</ApplicationVersion>
-    <ApplicationDisplayVersion>1.1.2</ApplicationDisplayVersion>
+    <ApplicationVersion>1010003</ApplicationVersion>
+    <ApplicationDisplayVersion>1.1.3</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
     <Authors>Jann Emken</Authors>
