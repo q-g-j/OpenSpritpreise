@@ -8,18 +8,19 @@ public class DisplayStation
 {
     public DisplayStation(Station station, GasType selectedGasType)
     {
-        Name = station.Name!;
-        Brand = string.IsNullOrEmpty(station.Brand!) ? station.Name! : station.Brand!;
-        Distance = Math.Round(station.Distance!.Value, 2);
-        Street = station.Street!;
+        Name = station.Name ?? string.Empty;
+        Brand = string.IsNullOrEmpty(station.Brand) ? Name : station.Brand;
+        // Tankerkönig may omit fields; a missing distance sorts last instead of
+        // crashing the whole list build (BuildStationsTemp runs fire-and-forget).
+        Distance = Math.Round(station.Distance ?? 9999.0, 2);
+        Street = station.Street ?? string.Empty;
         if (!string.IsNullOrEmpty(station.Street) && !string.IsNullOrEmpty(station.HouseNumber))
         {
             Street += " " + station.HouseNumber;
         }
 
-        PostalCode = station.PostalCode!.ToString()!;
-        City = station.City!;
-        PostalCodeAndCity = station.PostalCode! + " " + station.City!;
+        PostalCode = station.PostalCode?.ToString() ?? string.Empty;
+        City = station.City ?? string.Empty;
         FullAddress = Street + ", " + PostalCode + " " + City;
 
         if (station.E5 != 0)
@@ -37,8 +38,8 @@ public class DisplayStation
             Diesel = station.Diesel;
         }
 
-        IsOpen = station.IsOpen!.Value ? "Ja" : "Nein";
-        IsOpenBool = station.IsOpen.Value;
+        // Unknown opening state reads as closed (conservative).
+        IsOpenBool = station.IsOpen ?? false;
 
         SelectedFuel = selectedGasType.ToString();
 
@@ -47,7 +48,7 @@ public class DisplayStation
             "E5" => E5,
             "E10" => E10,
             "Diesel" => Diesel,
-            _ => Price
+            _ => null
         };
 
         if (Distance < 1)
@@ -68,7 +69,10 @@ public class DisplayStation
         SelectedFuelThousandth = GetThousandth(Price);
         if (Price is not null)
         {
-            Price = double.Parse(Price.ToString()![..4]);
+            // Display keeps whole cents; the thousandth rides along as a
+            // superscript. Numeric truncation replaces character slicing,
+            // which broke for prices >= 10.
+            Price = Math.Truncate(Price.Value * 100) / 100;
         }
     }
 
@@ -80,7 +84,6 @@ public class DisplayStation
     public string Street { get; set; }
     public string PostalCode { get; set; }
     public string City { get; set; }
-    public string PostalCodeAndCity { get; set; }
     public string FullAddress { get; set; }
     public double? Diesel { get; set; }
     public double? E5 { get; set; }
@@ -92,13 +95,15 @@ public class DisplayStation
     public int E5Thousandth { get; set; }
     public int E10Thousandth { get; set; }
     public int DieselThousandth { get; set; }
-    public string IsOpen { get; set; }
 
     private static int GetThousandth(double? price)
     {
-        return price is not null && price.ToString()!.Length > 4
-            ? int.Parse(price.ToString()![4].ToString())
-            : 0;
+        if (price is null) return 0;
+
+        // Round to the third decimal, then take the last digit. The old
+        // character-index approach assumed a single digit before the decimal
+        // separator and broke for prices >= 10.
+        return (int)(Math.Round(price.Value * 1000) % 10);
     }
 
     public string GetUriData()

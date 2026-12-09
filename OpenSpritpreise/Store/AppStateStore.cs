@@ -12,5 +12,4 @@ public class AppStateStore
     public Coords? CoordsFromMapClient { get; set; }
     public int? Distance { get; set; }
     public DisplayStation? SelectedStation { get; set; }
-    public int SelectedStationIndex { get; set; }
 }

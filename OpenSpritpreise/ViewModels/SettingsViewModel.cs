@@ -181,39 +181,31 @@ public partial class SettingsViewModel : ViewModelBase
 
     private void ShowWarning(bool isError, string message, int duration)
     {
-        if (_cancellationTokenSource != null)
-        {
-            _cancellationTokenSource.Cancel();
-            _cancellationTokenSource = null;
-        }
-
+        _cancellationTokenSource?.Cancel();
         _cancellationTokenSource = new CancellationTokenSource();
 
-        if (isError)
-        {
-            NoticeTextColor = new SolidColorBrush(Color.Parse("Orange"));
-            NoticeTitleText = "Fehler:";
-        }
-        else
-        {
-            NoticeTextColor = new SolidColorBrush(Color.Parse("Green"));
-            NoticeTitleText = "Erfolg:";
-        }
+        // Set on the UI thread; only the delayed clear runs in the background.
+        NoticeTextColor = new SolidColorBrush(Color.Parse(isError ? "Orange" : "Green"));
+        NoticeTitleText = isError ? "Fehler:" : "Erfolg:";
+        NoticeText = message;
+        NoticeTextIsVisible = true;
 
-        var token = _cancellationTokenSource.Token;
-        Task.Run(async () =>
-        {
-            NoticeText = message;
-            NoticeTextIsVisible = true;
+        _ = ClearNoticeAfterAsync(duration, _cancellationTokenSource.Token);
+    }
 
+    private async Task ClearNoticeAfterAsync(int duration, CancellationToken token)
+    {
+        try
+        {
             await Task.Delay(duration, token);
-
-            token.ThrowIfCancellationRequested();
-
             NoticeTitleText = string.Empty;
             NoticeText = string.Empty;
             NoticeTextIsVisible = false;
-        }, token);
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer notice replaced this one.
+        }
     }
 
     private void OnBackPressed()

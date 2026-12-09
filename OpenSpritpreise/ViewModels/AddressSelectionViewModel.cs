@@ -7,6 +7,7 @@ using OpenSpritpreise.Services;
 using OpenSpritpreise.Store;
 using HttpClient.Exceptions;
 using SettingsHandling.Models;
+using Serilog;
 using System;
 using System.Text;
 using System.Threading;
@@ -47,12 +48,9 @@ public partial class AddressSelectionViewModel : ViewModelBase
             LocationPickerButtonGridColumn = 1;
         }
 
-        Task.Run(async () =>
-        {
-            await ProcessApiKeyAsync();
-            await ProcessCoordsAsync();
-            await ProcessSettingsAsync();
-        });
+        // Runs on the UI thread context so bound properties are only touched
+        // from there; faults are logged, not swallowed.
+        _ = InitializeAsync();
     }
 
     #endregion constructors
@@ -302,6 +300,20 @@ public partial class AddressSelectionViewModel : ViewModelBase
 
     #region private methods
 
+    private async Task InitializeAsync()
+    {
+        try
+        {
+            await ProcessApiKeyAsync();
+            await ProcessCoordsAsync();
+            await ProcessSettingsAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Adressseiten-Initialisierung fehlgeschlagen.");
+        }
+    }
+
     private async Task ProcessApiKeyAsync()
     {
         _settings = await _settingsReader!.ReadAsync();
@@ -476,27 +488,28 @@ public partial class AddressSelectionViewModel : ViewModelBase
 
     private void ShowWarning(string message, int duration)
     {
-        if (_cancellationTokenSource != null)
-        {
-            _cancellationTokenSource.Cancel();
-            _cancellationTokenSource = null;
-        }
-
+        _cancellationTokenSource?.Cancel();
         _cancellationTokenSource = new CancellationTokenSource();
 
-        var token = _cancellationTokenSource.Token;
-        Task.Run(async () =>
+        // Set on the UI thread; only the delayed clear runs in the background.
+        WarningText = message;
+        WarningTextIsVisible = true;
+
+        _ = ClearWarningAfterAsync(duration, _cancellationTokenSource.Token);
+    }
+
+    private async Task ClearWarningAfterAsync(int duration, CancellationToken token)
+    {
+        try
         {
-            WarningText = message;
-            WarningTextIsVisible = true;
-
             await Task.Delay(duration, token);
-
-            token.ThrowIfCancellationRequested();
-
             WarningText = string.Empty;
             WarningTextIsVisible = false;
-        }, token);
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer warning replaced this one.
+        }
     }
 
     #endregion private methods

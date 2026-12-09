@@ -248,7 +248,7 @@ public partial class LocationPickerViewModel : ViewModelBase
         {
             await Task.Delay(350, cts.Token);
 
-            var suggestions = await _mapClient!.SuggestAsync(query ?? string.Empty);
+            var suggestions = await _mapClient!.SuggestAsync(query ?? string.Empty, cts.Token);
             if (cts.Token.IsCancellationRequested) return;
 
             Suggestions.Clear();
@@ -296,7 +296,7 @@ public partial class LocationPickerViewModel : ViewModelBase
     {
         _suggestCts?.Cancel();
         _suggestCts?.Dispose();
-        MapControlObj!.Tapped -= OnTapped;
+        MapControlObj?.Tapped -= OnTapped;
         App.GetCurrent().BackPressed -= OnBackPressed;
     }
 

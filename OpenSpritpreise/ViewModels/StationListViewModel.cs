@@ -11,6 +11,7 @@ using OpenSpritpreise.Models;
 using OpenSpritpreise.PageTransitions;
 using OpenSpritpreise.Services;
 using OpenSpritpreise.Store;
+using Serilog;
 using SettingsHandling;
 using SettingsHandling.Models;
 
@@ -106,7 +107,6 @@ public partial class StationListViewModel : ViewModelBase
         if (ListBoxGridIsVisible) return;
         ListBoxGridIsVisible = true;
         _appStateStore!.SelectedStation = Stations![value];
-        _appStateStore!.SelectedStationIndex = value;
         _resultsNavigationService!
             .Navigate<StationDetailsViewModel,
                 CustomCompositePageTransition<CustomCrossFadePageTransition, SlideLeftPageTransition>>();
@@ -160,59 +160,87 @@ public partial class StationListViewModel : ViewModelBase
 
     private async Task InitializeStations()
     {
-        _sortBy = "Smart";
-        _gasType = new GasType("E5");
-
-        _settings = await _settingsReader!.ReadAsync();
-
-        if (!string.IsNullOrEmpty(_settings!.SortBy))
+        try
         {
-            _sortBy = _settings.SortBy;
+            _sortBy = "Smart";
+            _gasType = new GasType("E5");
+
+            // Missing or corrupt settings read as defaults (the reader moves
+            // corrupt files aside); never NRE into the fire-and-forget void.
+            _settings = await _settingsReader!.ReadAsync() ?? new Settings();
+
+            if (!string.IsNullOrEmpty(_settings.SortBy))
+            {
+                _sortBy = _settings.SortBy;
+            }
+
+            if (!string.IsNullOrEmpty(_settings.GasType))
+            {
+                _gasType = new GasType(_settings.GasType);
+            }
+
+            // Through the generated property so the bound switch updates even when
+            // the settings read completes after the view was bound. The
+            // _isFirstRun guard keeps this from triggering a rebuild/write.
+            OpenNowOnly = _settings.OpenNowOnly;
+
+            var sortingIndex = _sortBy switch
+            {
+                "Smart" => 0,
+                "Name" => 1,
+                "Price" => 2,
+                "Distance" => 3,
+                _ => 0
+            };
+
+            // Gas type first: BuildStationsTemp filters by it, and an unknown
+            // saved value must fall back to E5 before that happens.
+            SelectedGasTypeIndex = SelectGasTypeIndex();
+            _stationsTemp = BuildStationsTemp();
+            SelectedSortingIndex = sortingIndex;
+
+            FadeAndSortStations();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Tankstellen-Initialisierung fehlgeschlagen.");
+        }
+        finally
+        {
+            // Keep the page usable after a failed init: toggles stay live and
+            // the filter switch is not disabled forever.
+            _isFirstRun = false;
+            IsListInitialized = true;
+        }
+    }
+
+    // Match the saved gas type by name; unknown saved values fall back to E5
+    // so the combo and the list never stay empty.
+    private int SelectGasTypeIndex()
+    {
+        var matched = GasTypes!.FirstOrDefault(gt => gt.ToString() == _gasType!.ToString());
+        if (matched == null)
+        {
+            matched = GasTypes![0];
+            _gasType = matched;
         }
 
-        if (!string.IsNullOrEmpty(_settings.GasType))
-        {
-            _gasType = new GasType(_settings.GasType);
-        }
-
-        // Through the generated property so the bound switch updates even when
-        // the settings read completes after the view was bound. The
-        // _isFirstRun guard keeps this from triggering a rebuild/write.
-        OpenNowOnly = _settings.OpenNowOnly;
-
-        var sortingIndex = _sortBy switch
-        {
-            "Smart" => 0,
-            "Name" => 1,
-            "Price" => 2,
-            "Distance" => 3,
-            _ => 0
-        };
-
-        _stationsTemp = BuildStationsTemp();
-
-        SelectedGasTypeIndex = GasTypes!.IndexOf(GasTypes.FirstOrDefault(gt => gt.ToString() == _gasType.ToString())!);
-        SelectedSortingIndex = sortingIndex;
-
-        FadeAndSortStations();
-
-        _isFirstRun = false;
-        IsListInitialized = true;
+        return GasTypes!.IndexOf(matched);
     }
 
     private async Task UpdateSettingsAsync()
     {
         try
         {
-            var settings = await _settingsReader!.ReadAsync();
-            settings!.GasType = _gasType!.ToString();
+            var settings = await _settingsReader!.ReadAsync() ?? new Settings();
+            settings.GasType = _gasType!.ToString();
             settings.SortBy = _sortBy;
             settings.OpenNowOnly = OpenNowOnly;
             await _settingsWriter!.WriteAsync(settings);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            // ignore
+            Log.Warning(ex, "Settings konnten nicht gespeichert werden.");
         }
     }
 
