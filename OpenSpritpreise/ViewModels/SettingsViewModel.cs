@@ -161,10 +161,10 @@ public partial class SettingsViewModel : ViewModelBase
     [RelayCommand]
     private async Task Save()
     {
-        var settings = new Settings
-        {
-            TankerkoenigApiKey = TankerKoenigApiKey
-        };
+        // Read-modify-write: only the API key changes here; filter, fuel
+        // type, sort order and the last address must survive the save.
+        var settings = await _settingsReader!.ReadAsync() ?? new Settings();
+        settings.TankerkoenigApiKey = TankerKoenigApiKey;
         await _settingsWriter!.WriteAsync(settings);
         _mainNavigationService!.Navigate<AddressSelectionViewModel, CustomCrossFadePageTransition>();
     }

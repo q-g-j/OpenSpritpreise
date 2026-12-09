@@ -161,6 +161,7 @@
                     VerticalAlignment="Center"
                     Width="44"
                     IsChecked="{Binding OpenNowOnly}"
+                    IsEnabled="{Binding IsListInitialized}"
                     OnContent=""
                     OffContent="">
 				</ToggleSwitch>
@@ -185,6 +186,7 @@
                 VerticalAlignment="Center"
                 Width="44"
                 IsChecked="{Binding OpenNowOnly}"
+                IsEnabled="{Binding IsListInitialized}"
                 OnContent=""
                 OffContent="">
 			</ToggleSwitch>
