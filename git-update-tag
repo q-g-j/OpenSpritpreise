@@ -1,4 +1,7 @@
 #!/bin/bash
+# WARNING: deletes the remote "latest" tag and force-pushes it
+# (git push --tags -f). Only run this when the tag really needs to be
+# replaced — every consumer sees the change immediately.
 git tag -d latest
 git push origin :refs/tags/latest
 git tag -a latest -m"latest"

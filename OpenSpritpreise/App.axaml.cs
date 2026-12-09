@@ -31,8 +31,9 @@ public class App : Application
     {
         _host?.Start();
         
+        // BrowserConsole sink dropped: it pulls vulnerable AspNetCore.Components
+        // 7.0.0 transitively; the Debug sink still covers output.
         Log.Logger = new LoggerConfiguration()
-            .WriteTo.BrowserConsole()
             .WriteTo.Debug()
             .CreateLogger();
 
