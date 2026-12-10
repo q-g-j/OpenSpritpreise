@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using OpenSpritpreise.CustomControls;
 using OpenSpritpreise.ViewModels;
 
 namespace OpenSpritpreise.Views;
@@ -9,6 +10,7 @@ public partial class SettingsView : UserControl
     public SettingsView()
     {
         InitializeComponent();
+        SpinnerRing.Attach(ValidateRingBox);
     }
 
     // Replaces the Avalonia.Xaml.Behaviors EventToCommand wiring (no Avalonia 12

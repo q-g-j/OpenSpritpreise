@@ -19,9 +19,9 @@
             RowDefinitions="auto, auto, auto, *, auto, auto, auto"
             Margin="16, 24, 16, 24">
 
-            <!-- Loading indicator while the API key is validated: animated ring
-                 via the "spinnerRing" style in App.axaml — the
-                 AvaloniaProgressRing package renders nothing here. -->
+            <!-- Loading indicator while the API key is validated: SpinnerRing
+                 (CustomControls) — see AddressSelectionView.axaml for the
+                 history. -->
             <StackPanel
                 Grid.Column="0"
                 Grid.Row="0"
@@ -30,12 +30,15 @@
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Spacing="10">
-                <Ellipse Width="44" Height="44" Fill="Transparent" Classes="spinnerRing"
-                         Stroke="LightGray" StrokeThickness="3" StrokeDashArray="9,5.5">
-                    <Ellipse.RenderTransform>
-                        <RotateTransform CenterX="22" CenterY="22" Angle="0" />
-                    </Ellipse.RenderTransform>
-                </Ellipse>
+                <Border x:Name="ValidateRingBox"
+                        Width="44"
+                        Height="44"
+                        RenderTransformOrigin="50%, 50%">
+                    <Ellipse Fill="Transparent"
+                             Stroke="LightGray"
+                             StrokeThickness="3"
+                             StrokeDashArray="9,5.5" />
+                </Border>
                 <TextBlock Text="Wird geprüft…" FontSize="14" Foreground="LightGray"
                            HorizontalAlignment="Center" />
             </StackPanel>
