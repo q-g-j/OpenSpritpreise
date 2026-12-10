@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using ApiClients.Models;
 using HttpClient;
 using Newtonsoft.Json;
@@ -146,7 +147,7 @@ public class OpenStreetMapClient(HttpClientRepository httpClientRepository) : IM
             }
         }
 
-        return suggestions;
+        return DedupByLabel(suggestions);
     }
 
     // Short address form for the search box ("Poststraße 1, 20354 Hamburg"),
@@ -260,7 +261,18 @@ public class OpenStreetMapClient(HttpClientRepository httpClientRepository) : IM
             }
         }
 
-        return suggestions;
+        return DedupByLabel(suggestions);
+    }
+
+    // Photon (and Nominatim) can return the same address several times under
+    // different OSM ids; identical labels would render as duplicate rows in
+    // the suggestion list. Keep the best-ranked (first) entry per label.
+    private static List<Suggestion> DedupByLabel(List<Suggestion> suggestions)
+    {
+        return suggestions
+            .GroupBy(s => s.Label.Trim(), StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.First())
+            .ToList();
     }
 
     private static string? BuildLabel(dynamic? properties)
