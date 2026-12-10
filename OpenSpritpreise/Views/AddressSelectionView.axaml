@@ -59,12 +59,14 @@
                     </Button>
                 </Grid>
 
-                <!-- Map Coordinates: -->
+                <!-- Map Coordinates: hidden by decision 2026-12-10 — the address
+                     is reverse-geocoded from the coordinates and shown instead;
+                     the exact values stay in the store/settings. -->
                 <Grid
                     RowDefinitions="auto, auto"
                     Grid.Column="0"
                     Grid.Row="1"
-                    IsVisible="{Binding MapCoordinatesIsVisible, FallbackValue=false}">
+                    IsVisible="False">
                     <TextBlock
                         Grid.Row="0"
                         Margin="0, 0, 0, 5"
@@ -222,20 +224,27 @@
             </Grid>
         </Grid>
     </ScrollViewer>
-    <!-- Loading indicator over the viewport: animated ring via the
-         "spinnerRing" style in App.axaml — the AvaloniaProgressRing package
-         renders nothing here (verified 2026-12-09). -->
+    <!-- Loading indicator over the viewport: SpinnerRing (CustomControls) —
+         see the class comment for why neither the AvaloniaProgressRing package
+         nor a style-animated Ellipse works here (off-center pivot on Android
+         and desktop, measured 2026-12-10). -->
     <StackPanel
         IsVisible="{Binding ProgressRingIsActive}"
         HorizontalAlignment="Center"
         VerticalAlignment="Center"
         Spacing="10">
-        <Ellipse Width="44" Height="44" Fill="Transparent" Classes="spinnerRing"
-                 Stroke="LightGray" StrokeThickness="3" StrokeDashArray="9,5.5">
-            <Ellipse.RenderTransform>
-                <RotateTransform CenterX="22" CenterY="22" Angle="0" />
-            </Ellipse.RenderTransform>
-        </Ellipse>
+        <!-- Fixed-size Border with explicit rotation origin: the container is
+             arranged normally, so rotating it keeps the ring in place (the
+             Ellipse alone stayed unarranged — see SpinnerRing). -->
+        <Border x:Name="SearchRingBox"
+                Width="44"
+                Height="44"
+                RenderTransformOrigin="50%, 50%">
+            <Ellipse Fill="Transparent"
+                     Stroke="LightGray"
+                     StrokeThickness="3"
+                     StrokeDashArray="9,5.5" />
+        </Border>
         <TextBlock Text="Suche läuft…" FontSize="14" Foreground="LightGray"
                    HorizontalAlignment="Center" />
     </StackPanel>

@@ -2,6 +2,7 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using OpenSpritpreise.CustomControls;
 using OpenSpritpreise.ViewModels;
 
 namespace OpenSpritpreise.Views;
@@ -11,6 +12,7 @@ public partial class AddressSelectionView : UserControl
     public AddressSelectionView()
     {
         InitializeComponent();
+        SpinnerRing.Attach(SearchRingBox);
     }
 
     // Replaces the Avalonia.Xaml.Behaviors EventToCommand wiring (no Avalonia 12
