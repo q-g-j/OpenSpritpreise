@@ -245,8 +245,6 @@
                      StrokeThickness="3"
                      StrokeDashArray="9,5.5" />
         </Border>
-        <TextBlock Text="Suche läuft…" FontSize="14" Foreground="LightGray"
-                   HorizontalAlignment="Center" />
     </StackPanel>
     </Grid>
 </UserControl>
