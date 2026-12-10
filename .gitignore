@@ -462,3 +462,9 @@ dist/
 # Lokale Projekt-Notizen für Claude — gehören nicht ins Repo
 CLAUDE.md
 tools/serve-wasm.py
+
+# Android-Signatur-Zertifikat (Release-Signierung, siehe CLAUDE.md) — nie committen
+.signing/
+
+# Harness-Zustand (Agent-Bridge), gehört nicht ins Repo
+.agentbridge/
