@@ -162,7 +162,17 @@ public partial class AddressSelectionViewModel : ViewModelBase
 
         try
         {
-            _appStateStore!.CoordsFromMapClient = await GetCoordsFromAddressFields();
+            // Only geocode the address fields when no exact coordinates exist.
+            // A pin picked on the map (or restored from settings) is authoritative:
+            // re-geocoding the text replaced it with a coarser point — street-less
+            // places fall back to a town-centre hit and the pin jumps kilometres
+            // away. Editing a field nulls CoordsFromMapClient (ResetCachedCoords),
+            // so stale coordinates can never survive a field edit.
+            if (_appStateStore!.CoordsFromMapClient == null)
+            {
+                _appStateStore.CoordsFromMapClient = await GetCoordsFromAddressFields();
+            }
+
             _mainNavigationService!.Navigate<LocationPickerViewModel, CustomCrossFadePageTransition>();
         }
         catch (HttpClientException ex)
