@@ -28,7 +28,7 @@ public partial class AddressSelectionViewModel : ViewModelBase
 
     public AddressSelectionViewModel(
         IMapClient mapClient,
-        IOpenSpritpreiseClient gasPricesClient,
+        IGasPricesClient gasPricesClient,
         AppStateStore appStateStore,
         ISettingsReader settingsReader,
         ISettingsWriter settingsWriter,
@@ -60,7 +60,7 @@ public partial class AddressSelectionViewModel : ViewModelBase
     private readonly NavigationService<MainNavigationStore>? _mainNavigationService;
     private readonly AppStateStore? _appStateStore;
     private readonly IMapClient? _mapClient;
-    private readonly IOpenSpritpreiseClient? _gasPricesClient;
+    private readonly IGasPricesClient? _gasPricesClient;
     private readonly ISettingsReader? _settingsReader;
     private readonly ISettingsWriter? _settingsWriter;
 

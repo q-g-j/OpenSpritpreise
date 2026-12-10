@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace ApiClients;
 
-public interface IOpenSpritpreiseClient
+public interface IGasPricesClient
 {
     Task<List<Station>?> GetStationsAsync(string apiKey, Coords coords, int radius,
         CancellationToken cancellationToken = default);

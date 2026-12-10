@@ -32,7 +32,7 @@ public partial class SettingsViewModel : ViewModelBase
         NavigationService<MainNavigationStore> mainNavigationService,
         ISettingsReader? settingsReader,
         ISettingsWriter? settingsWriter,
-        IOpenSpritpreiseClient gasPricesClient)
+        IGasPricesClient gasPricesClient)
     {
         _mainNavigationService = mainNavigationService;
         _settingsReader = settingsReader;
@@ -58,7 +58,7 @@ public partial class SettingsViewModel : ViewModelBase
     private readonly NavigationService<MainNavigationStore>? _mainNavigationService;
     private readonly ISettingsReader? _settingsReader;
     private readonly ISettingsWriter? _settingsWriter;
-    private readonly IOpenSpritpreiseClient? _gasPricesClient;
+    private readonly IGasPricesClient? _gasPricesClient;
 
     private CancellationTokenSource? _cancellationTokenSource;
     private bool _isValidated;
