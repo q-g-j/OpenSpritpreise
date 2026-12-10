@@ -1,3 +1,4 @@
+using ApiClients.Models;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -45,5 +46,18 @@ public partial class LocationPickerView : UserControl
         // The TextBox handles PointerPressed internally (caret placement) and
         // marks it handled, so only the released event reaches us reliably.
         if (DataContext is LocationPickerViewModel vm) vm.SearchBoxPointerPressed();
+    }
+
+    // Android never raises Button.Click for the suggestion rows inside the
+    // floating overlay, so selection runs from Tapped (fires on every
+    // platform; mouse clicks raise it on desktop too).
+    private void OnSuggestionTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is Button { DataContext: Suggestion suggestion } &&
+            DataContext is LocationPickerViewModel vm)
+        {
+            vm.SuggestionSelectedCommand.Execute(suggestion);
+            e.Handled = true;
+        }
     }
 }

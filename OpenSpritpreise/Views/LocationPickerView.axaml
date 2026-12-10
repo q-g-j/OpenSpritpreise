@@ -85,11 +85,17 @@
                 <ItemsControl ItemsSource="{Binding Suggestions}" MaxHeight="220">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="api:Suggestion">
+                            <!-- Selection runs from Tapped, not from Button.Command:
+                                 Android never raises Click for these rows inside the
+                                 floating overlay (Avalonia Button.OnPointerReleased
+                                 re-hit-tests and skips the command), while Tapped
+                                 fires on every platform — mouse clicks raise it on
+                                 desktop too. Keyboard Enter on a focused row therefore
+                                 no longer selects; the list is a touch control. -->
                             <Button
                                 Classes="suggestion"
                                 HorizontalContentAlignment="Left"
-                                Command="{Binding $parent[ItemsControl].((vm:LocationPickerViewModel)DataContext).SuggestionSelectedCommand}"
-                                CommandParameter="{Binding}">
+                                Tapped="OnSuggestionTapped">
                                 <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
                             </Button>
                         </DataTemplate>
