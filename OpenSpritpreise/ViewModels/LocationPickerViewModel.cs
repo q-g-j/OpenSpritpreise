@@ -94,6 +94,10 @@ public partial class LocationPickerViewModel : ViewModelBase
 
     public bool HasSearchError => !string.IsNullOrWhiteSpace(SearchErrorText);
 
+    // Drives the clear (X) button next to the search button: only shown while
+    // the search box holds text.
+    public bool HasSearchQuery => !string.IsNullOrWhiteSpace(SearchQuery);
+
     partial void OnSearchErrorTextChanged(string? value)
     {
         OnPropertyChanged(nameof(HasSearchError));
@@ -116,6 +120,7 @@ public partial class LocationPickerViewModel : ViewModelBase
     partial void OnSearchQueryChanged(string? value)
     {
         SearchErrorText = null;
+        OnPropertyChanged(nameof(HasSearchQuery));
         if (_suppressSuggestOnce)
         {
             // Filled from an unambiguous search result — do not typeahead on it.
@@ -124,6 +129,12 @@ public partial class LocationPickerViewModel : ViewModelBase
         }
         _ = SuggestDebouncedAsync(value);
     }
+
+    // Clears the search box (X button next to the search button). The emptied
+    // query runs through the normal typeahead path, which yields no suggestions
+    // below two characters, so the list closes on its own.
+    [RelayCommand]
+    private void ClearSearch() => SearchQuery = string.Empty;
 
     [RelayCommand]
     private void SuggestionSelected(Suggestion? suggestion)
