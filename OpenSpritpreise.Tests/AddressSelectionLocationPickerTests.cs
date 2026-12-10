@@ -44,7 +44,7 @@ public class AddressSelectionLocationPickerTests
             Task.FromResult(new List<Suggestion>());
     }
 
-    private sealed class FakeGasPrices : IOpenSpritpreiseClient
+    private sealed class FakeGasPrices : IGasPricesClient
     {
         public Task<List<Station>?> GetStationsAsync(
             string apiKey, Coords coords, int radius, CancellationToken cancellationToken = default) =>

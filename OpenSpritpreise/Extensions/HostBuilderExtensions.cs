@@ -75,7 +75,7 @@ public static class HostBuilderExtensions
                 type => sp.GetRequiredService(type) as ICustomPageTransition);
 
             // Add API clients:
-            services.AddTransient<IOpenSpritpreiseClient, TankerkönigClient>();
+            services.AddTransient<IGasPricesClient, TankerkönigClient>();
             services.AddTransient<IMapClient, OpenStreetMapClient>();
 
             // Add settings file handlers:
