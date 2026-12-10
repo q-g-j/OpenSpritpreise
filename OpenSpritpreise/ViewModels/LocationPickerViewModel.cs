@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Threading;
@@ -70,10 +71,13 @@ public partial class LocationPickerViewModel : ViewModelBase
     private readonly IMapClient? _mapClient;
     private GenericCollectionLayer<List<IFeature>>? _pinLayer;
     private MPoint? _cachedPoint;
-    private MPoint? _cachedMapPoint;
     private CancellationTokenSource? _suggestCts;
+    private CancellationTokenSource? _searchCts;
     private DateTime _photonBreakerUntilUtc = DateTime.MinValue;
     private DateTime _lastFallbackSearchUtc = DateTime.MinValue;
+    private bool _suppressSuggestOnce;
+    private bool _searchBoxHasFocus;
+    private bool _suggestionsDismissed;
 
     #endregion private fields
 
@@ -84,12 +88,25 @@ public partial class LocationPickerViewModel : ViewModelBase
     [ObservableProperty] private MapControl? _mapControlObj;
     [ObservableProperty] private string? _searchQuery;
     [ObservableProperty] private string? _searchErrorText;
+    [ObservableProperty] private bool _searchInProgress;
+
+    [ObservableProperty] private bool _showSuggestions;
 
     public bool HasSearchError => !string.IsNullOrWhiteSpace(SearchErrorText);
 
     partial void OnSearchErrorTextChanged(string? value)
     {
         OnPropertyChanged(nameof(HasSearchError));
+    }
+
+    partial void OnHasSuggestionsChanged(bool value)
+    {
+        RecomputeShowSuggestions();
+    }
+
+    partial void OnSearchInProgressChanged(bool value)
+    {
+        RecomputeShowSuggestions();
     }
 
     public ObservableCollection<Suggestion> Suggestions { get; } = new();
@@ -99,6 +116,12 @@ public partial class LocationPickerViewModel : ViewModelBase
     partial void OnSearchQueryChanged(string? value)
     {
         SearchErrorText = null;
+        if (_suppressSuggestOnce)
+        {
+            // Filled from an unambiguous search result — do not typeahead on it.
+            _suppressSuggestOnce = false;
+            return;
+        }
         _ = SuggestDebouncedAsync(value);
     }
 
@@ -107,21 +130,25 @@ public partial class LocationPickerViewModel : ViewModelBase
     {
         if (suggestion == null) return;
 
-        var (worldX, worldY) = SphericalMercator.FromLonLat(suggestion.Coords.Longitude,
-            suggestion.Coords.Latitude);
-        var worldPoint = new MPoint(worldX, worldY);
-        PlacePin(worldPoint);
+        // The user picked from the suggestions — any running full-text search
+        // is stale and must not overwrite the choice when it lands, and the
+        // list closes (focusing the search box reopens it).
+        _searchCts?.Cancel();
+        DismissSuggestions();
 
-        if (MapControlObj != null)
-        {
-            const double zoomBox = 0.05;
-            MapControlObj.Map.Navigator.ZoomToBox(
-                new MRect(worldX - zoomBox, worldY - zoomBox, worldX + zoomBox, worldY + zoomBox));
-        }
+        PinAndZoomTo(suggestion.Coords);
 
         _appStateStore!.CoordsFromMapClient = suggestion.Coords;
         ApplyButtonIsEnabled = true;
-        SearchQuery = string.Empty;
+
+        // The pin moved: the cached list belonged to the old one.
+        Suggestions.Clear();
+        HasSuggestions = false;
+
+        // The chosen address fills the search box (same as an unambiguous
+        // search); typeahead must not fire on the filled value.
+        _suppressSuggestOnce = true;
+        SearchQuery = suggestion.AddressLine ?? suggestion.Label;
     }
 
     #endregion bindable properties
@@ -137,14 +164,20 @@ public partial class LocationPickerViewModel : ViewModelBase
     [RelayCommand]
     private void Back()
     {
+        // Leaving the picker must not leave anything running: full-text search
+        // and typeahead are both cancelled.
+        _searchCts?.Cancel();
+        _suggestCts?.Cancel();
         OnBackPressed();
     }
 
     // Full-text search via Nominatim (Photon serves the typeahead only and has
-    // had multi-day outages). One clear result jumps straight back to the
-    // address page with the pin set; several results open as suggestions with
-    // the best match pinned; nothing found shows an error. Triggered by Enter
-    // in the search box and by the search button next to it.
+    // had multi-day outages). An unambiguous result sets the pin, zooms to it
+    // and fills the resolved address into the search box — the user confirms
+    // with "Übernehmen". Several results open as suggestions with the closest
+    // match pinned; nothing found shows an error. Triggered by Enter in the
+    // search box and by the search button next to it; runs behind a loading
+    // overlay that the Back button can cancel.
     [RelayCommand]
     private Task Search() => SearchInternalAsync();
 
@@ -166,11 +199,15 @@ public partial class LocationPickerViewModel : ViewModelBase
         }
 
         _suggestCts?.Cancel();
+        _searchCts?.Cancel();
+        var cts = new CancellationTokenSource();
+        _searchCts = cts;
         SearchErrorText = null;
+        SearchInProgress = true;
 
         try
         {
-            var results = await _mapClient!.SearchFullTextAsync(query);
+            var results = SortByDistance(await _mapClient!.SearchFullTextAsync(query, cts.Token));
 
             if (results.Count == 0)
             {
@@ -186,10 +223,17 @@ public partial class LocationPickerViewModel : ViewModelBase
             ApplyButtonIsEnabled = true;
             PinAndZoomTo(results[0].Coords);
 
+            // The pin moved to the best match: drop the old cached list.
+            Suggestions.Clear();
+            HasSuggestions = false;
+
             if (results.Count == 1)
             {
-                // Unambiguous match: jump straight back to the address page.
-                Apply();
+                // Unambiguous match: fill the resolved address into the search
+                // box and stay on the map.
+                _suppressSuggestOnce = true;
+                SearchQuery = results[0].AddressLine ?? results[0].Label;
+                HasSuggestions = false;
                 return;
             }
 
@@ -200,11 +244,26 @@ public partial class LocationPickerViewModel : ViewModelBase
             }
 
             HasSuggestions = true;
+
+            // Fresh results are a fresh intent: a dismissal resets.
+            _suggestionsDismissed = false;
+            RecomputeShowSuggestions();
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded or cancelled via Back — navigation may follow.
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Full-text search failed.");
             SearchErrorText = "Suche fehlgeschlagen.";
+        }
+        finally
+        {
+            // Only the current search clears the overlay: a superseded search
+            // (user pressed Enter again) must not hide it mid-flight.
+            if (_searchCts == cts)
+                SearchInProgress = false;
         }
     }
 
@@ -214,6 +273,15 @@ public partial class LocationPickerViewModel : ViewModelBase
 
     private void OnTapped(object? _, TappedEventArgs e)
     {
+        // While results are open, the map tap only closes the list — no pin,
+        // no coordinate change, no other map interaction.
+        if (HasSuggestions && !_suggestionsDismissed)
+        {
+            DismissSuggestions();
+            e.Handled = true;
+            return;
+        }
+
         var tapPosition = e.GetPosition(MapControlObj).ToScreenPosition();
         var mapInfo = MapControlObj!.GetMapInfo(tapPosition, MapControlObj.Map.Layers);
 
@@ -224,7 +292,78 @@ public partial class LocationPickerViewModel : ViewModelBase
         var coords = new Coords(pos.Y, pos.X);
         _appStateStore!.CoordsFromMapClient = coords;
         ApplyButtonIsEnabled = true;
+
+        // The pin moved: the cached list belonged to the old one.
+        Suggestions.Clear();
+        HasSuggestions = false;
+
         e.Handled = true;
+    }
+
+    // Visibility rule: suggestions show only while the search box has focus,
+    // results are non-ambiguous and no search runs. Suggestion click, map tap
+    // and Escape dismiss; focusing the box or fresh results reopen.
+    private void RecomputeShowSuggestions()
+    {
+        ShowSuggestions = _searchBoxHasFocus && HasSuggestions && !SearchInProgress && !_suggestionsDismissed;
+    }
+
+    // The view's code-behind forwards these search-box events here.
+    public void SearchBoxGotFocus()
+    {
+        _searchBoxHasFocus = true;
+        _suggestionsDismissed = false;
+        RefreshSuggestionsOnReopen();
+        RecomputeShowSuggestions();
+    }
+
+    public void SearchBoxLostFocus()
+    {
+        _searchBoxHasFocus = false;
+        RecomputeShowSuggestions();
+    }
+
+    public void SearchBoxPointerPressed()
+    {
+        _searchBoxHasFocus = true;
+        _suggestionsDismissed = false;
+        RefreshSuggestionsOnReopen();
+        RecomputeShowSuggestions();
+    }
+
+    public void DismissSuggestions()
+    {
+        _suggestionsDismissed = true;
+        RecomputeShowSuggestions();
+    }
+
+    // Reopening the list either reuses the cache (pin unchanged since the
+    // fetch) or loads fresh results behind the loading overlay — a pin move
+    // clears the cache, so a stale list never reappears.
+    private void RefreshSuggestionsOnReopen()
+    {
+        if (SearchInProgress || HasSuggestions) return;
+
+        var query = SearchQuery?.Trim();
+        if (query != null && query.Length >= 2)
+        {
+            _ = RefreshSuggestionsWithLoadingAsync(query);
+        }
+    }
+
+    // Fetches fresh suggestions while SearchInProgress gates the list; the
+    // map-view loading screen is disabled for now (redesign pending).
+    private async Task RefreshSuggestionsWithLoadingAsync(string query)
+    {
+        SearchInProgress = true;
+        try
+        {
+            await SuggestDebouncedAsync(query);
+        }
+        finally
+        {
+            SearchInProgress = false;
+        }
     }
 
     private void SetupMap()
@@ -247,15 +386,11 @@ public partial class LocationPickerViewModel : ViewModelBase
         };
         MapControlObj.Map.Layers.Add(_pinLayer);
 
-        // Convert cached world coordinates to map coordinates:
-        var pointLonLat = _cachedPoint ?? new MPoint(10.447683, 51.163361);
-        _cachedMapPoint = SphericalMercator.FromLonLat(pointLonLat);
-
         // A known location (from settings or the address fields) opens pinned and zoomed.
         // ZoomToBox needs the control in the visual tree, so defer until attached.
         if (_cachedPoint != null)
         {
-            PlacePin(_cachedMapPoint);
+            PlacePin(SphericalMercator.FromLonLat(_cachedPoint));
             MapControlObj.AttachedToVisualTree += OnMapAttachedToVisualTree;
         }
 
@@ -268,31 +403,26 @@ public partial class LocationPickerViewModel : ViewModelBase
     private void OnMapAttachedToVisualTree(object? sender, EventArgs e)
     {
         MapControlObj!.AttachedToVisualTree -= OnMapAttachedToVisualTree;
-        ZoomToCachedPoint();
+        if (_cachedPoint != null)
+            PinAndZoomTo(new Coords(_cachedPoint.Y, _cachedPoint.X));
     }
 
-    private void ZoomToCachedPoint()
-    {
-        if (_cachedMapPoint == null || MapControlObj == null) return;
-        const double zoomBox = 0.05;
-        MapControlObj.Map.Navigator.ZoomToBox(new MRect(
-            _cachedMapPoint.X - zoomBox, _cachedMapPoint.Y - zoomBox,
-            _cachedMapPoint.X + zoomBox, _cachedMapPoint.Y + zoomBox));
-    }
+    // Mapsui 5 world units are meters. The old ±0.05 zoom box was meant as
+    // degrees and made a 10 cm box — ZoomToBox could not zoom anywhere.
+    private const double ZoomBoxHalfExtentMeters = 500.0;
 
-    // Pins and zooms to arbitrary coordinates (Enter-to-jump and suggestions).
+    // Pins and zooms to arbitrary coordinates (suggestion click, unambiguous
+    // search, cached location on open).
     private void PinAndZoomTo(Coords coords)
     {
         if (MapControlObj == null) return;
 
         var (worldX, worldY) = SphericalMercator.FromLonLat(coords.Longitude, coords.Latitude);
-        var worldPoint = new MPoint(worldX, worldY);
-        PlacePin(worldPoint);
+        PlacePin(new MPoint(worldX, worldY));
 
-        const double zoomBox = 0.05;
-        MapControlObj.Map.Navigator.ZoomToBox(
-            new MRect(worldX - zoomBox, worldY - zoomBox,
-                worldX + zoomBox, worldY + zoomBox));
+        MapControlObj.Map.Navigator.ZoomToBox(new MRect(
+            worldX - ZoomBoxHalfExtentMeters, worldY - ZoomBoxHalfExtentMeters,
+            worldX + ZoomBoxHalfExtentMeters, worldY + ZoomBoxHalfExtentMeters));
     }
 
     private void PlacePin(MPoint mPoint)
@@ -327,7 +457,16 @@ public partial class LocationPickerViewModel : ViewModelBase
 
     private async Task Initialize()
     {
-        await ProcessSettingsAndState();
+        try
+        {
+            await ProcessSettingsAndState();
+        }
+        catch (Exception ex)
+        {
+            // A failing settings/state read must not leave the picker without a
+            // map — open without a cached point instead of staying blank.
+            Log.Error(ex, "Loading the last location failed — opening the map without a cached point.");
+        }
 
         SetupMap();
     }
@@ -339,6 +478,8 @@ public partial class LocationPickerViewModel : ViewModelBase
     private async Task SuggestDebouncedAsync(string? query)
     {
         _suggestCts?.Cancel();
+        // A freshly typed query supersedes any running full-text search.
+        _searchCts?.Cancel();
         var cts = new CancellationTokenSource();
         _suggestCts = cts;
 
@@ -355,7 +496,14 @@ public partial class LocationPickerViewModel : ViewModelBase
             {
                 try
                 {
-                    suggestions = await _mapClient!.SuggestAsync(query ?? string.Empty, cts.Token);
+                    // Photon timeout capped at 3 s: a hung Photon must not block
+                    // suggestions for the full 8 s HTTP timeout before the
+                    // Nominatim fallback steps in. Bias radius stays at Photon's
+                    // default zoom 12 (city scale) around the current pin.
+                    using var timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+                    using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cts.Token, timeoutCts.Token);
+                    suggestions = await _mapClient!.SuggestAsync(
+                        query ?? string.Empty, linkedCts.Token, SearchAnchor);
                     _photonBreakerUntilUtc = DateTime.MinValue;
                 }
                 catch (OperationCanceledException) when (cts.Token.IsCancellationRequested)
@@ -376,6 +524,7 @@ public partial class LocationPickerViewModel : ViewModelBase
 
             if (cts.Token.IsCancellationRequested) return;
 
+            suggestions = SortByDistance(suggestions);
             Suggestions.Clear();
             foreach (var suggestion in suggestions)
             {
@@ -383,6 +532,10 @@ public partial class LocationPickerViewModel : ViewModelBase
             }
 
             HasSuggestions = Suggestions.Count > 0;
+
+            // Fresh results are a fresh intent: a dismissal resets.
+            _suggestionsDismissed = false;
+            RecomputeShowSuggestions();
         }
         catch (OperationCanceledException)
         {
@@ -408,6 +561,35 @@ public partial class LocationPickerViewModel : ViewModelBase
 
         _lastFallbackSearchUtc = DateTime.UtcNow;
         return await _mapClient!.SearchFullTextAsync(query, CancellationToken.None);
+    }
+
+    // Anchor for proximity ranking: the last searched/tapped/selected address,
+    // preset when the picker opens from the address page. Null = no pin yet.
+    private Coords? SearchAnchor => _appStateStore?.CoordsFromMapClient;
+
+    // Great-circle distance in km (haversine).
+    private static double DistanceKm(Coords a, Coords b)
+    {
+        const double earthRadiusKm = 6371.0;
+        double dLat = (b.Latitude - a.Latitude) * Math.PI / 180.0;
+        double dLon = (b.Longitude - a.Longitude) * Math.PI / 180.0;
+        double lat1 = a.Latitude * Math.PI / 180.0;
+        double lat2 = b.Latitude * Math.PI / 180.0;
+        double h = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
+                   Math.Sin(dLon / 2) * Math.Sin(dLon / 2) * Math.Cos(lat1) * Math.Cos(lat2);
+        return 2 * earthRadiusKm * Math.Asin(Math.Sqrt(h));
+    }
+
+    // Results closest to the current pin first; without a pin the service
+    // ranking stays.
+    private List<Suggestion> SortByDistance(List<Suggestion> suggestions)
+    {
+        var anchor = SearchAnchor;
+        if (anchor == null) return suggestions;
+        return suggestions
+            .OrderBy(s => DistanceKm(anchor, s.Coords))
+            .Take(6)
+            .ToList();
     }
 
     private static MRect GetLimitsOfGermany()

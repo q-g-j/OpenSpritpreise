@@ -97,7 +97,7 @@ public class OpenStreetMapClient(HttpClientRepository httpClientRepository) : IM
         }
 
         var url =
-            $"https://nominatim.openstreetmap.org/search?q={Uri.EscapeDataString(query.Trim())}&format=json&limit=6";
+            $"https://nominatim.openstreetmap.org/search?q={Uri.EscapeDataString(query.Trim())}&format=json&limit=6&addressdetails=1";
 
         var result = await httpClientRepository.GetAsync(url, cancellationToken);
         if (string.IsNullOrEmpty(result))
@@ -122,11 +122,23 @@ public class OpenStreetMapClient(HttpClientRepository httpClientRepository) : IM
                 continue;
             }
 
+            // German-only: Nominatim ranks e.g. "Via della Posta" (Vatican)
+            // above "Poststraße" for "Poststr."; country_code is authoritative
+            // when present. Entries without it are kept (better a rare false
+            // positive than dropping a legitimate German hit).
+            var countryCode = (item["address"] as JObject)?["country_code"]?.ToString();
+            if (!string.IsNullOrEmpty(countryCode) &&
+                !string.Equals(countryCode, "de", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
             try
             {
                 double lon = (double)lonToken;
                 double lat = (double)latToken;
-                suggestions.Add(new Suggestion(label, new Coords(lat, lon)));
+                var addressLine = BuildShortAddress(item["address"] as JObject);
+                suggestions.Add(new Suggestion(label, new Coords(lat, lon), addressLine));
             }
             catch (Exception)
             {
@@ -137,12 +149,49 @@ public class OpenStreetMapClient(HttpClientRepository httpClientRepository) : IM
         return suggestions;
     }
 
+    // Short address form for the search box ("Poststraße 1, 20354 Hamburg"),
+    // same layout as Photon's BuildLabel. Null when Nominatim returned no
+    // usable parts — callers then fall back to the full display name.
+    private static string? BuildShortAddress(JObject? address)
+    {
+        if (address == null)
+        {
+            return null;
+        }
+
+        string? road = address["road"]?.ToString();
+        string? houseNumber = address["housenumber"]?.ToString();
+        string? postalCode = address["postcode"]?.ToString();
+        string? city = address["city"]?.ToString();
+
+        var streetLine = road;
+        if (!string.IsNullOrEmpty(streetLine) && !string.IsNullOrEmpty(houseNumber))
+        {
+            streetLine += " " + houseNumber;
+        }
+
+        var placeLine = !string.IsNullOrEmpty(postalCode) ? postalCode + " " : string.Empty;
+        placeLine += city;
+
+        if (!string.IsNullOrEmpty(streetLine) && !string.IsNullOrEmpty(placeLine.Trim()))
+        {
+            return streetLine + ", " + placeLine;
+        }
+
+        if (!string.IsNullOrEmpty(streetLine))
+        {
+            return streetLine;
+        }
+
+        return string.IsNullOrEmpty(placeLine.Trim()) ? null : placeLine.Trim();
+    }
+
     // Typeahead suggestions via Photon (same OSM data, built for autocomplete).
     // Base URL: parameter > environment variable > public service endpoint.
     private const string DefaultPhotonBaseUrl = "https://photon.komoot.io";
     private const string PhotonUrlEnvVar = "OPENSPRITPREISE_PHOTON_URL";
 
-    public async Task<List<Suggestion>> SuggestAsync(string query, CancellationToken cancellationToken = default)
+    public async Task<List<Suggestion>> SuggestAsync(string query, CancellationToken cancellationToken = default, Coords? biasAround = null)
     {
         var suggestions = new List<Suggestion>();
 
@@ -157,8 +206,18 @@ public class OpenStreetMapClient(HttpClientRepository httpClientRepository) : IM
             baseUrl = DefaultPhotonBaseUrl;
         }
 
+        // countrycode=DE: the app serves German fuel prices; foreign hits (e.g.
+        // "Via della Posta" for "Poststr.") are noise. Location bias prefers
+        // results around the current pin (Photon docs: lat/lon + zoom +
+        // location_bias_scale; 0.2 weighs proximity over prominence).
         var url =
-            $"{baseUrl.TrimEnd('/')}/api/?q={Uri.EscapeDataString(query.Trim())}&limit=6&lang=de";
+            $"{baseUrl.TrimEnd('/')}/api/?q={Uri.EscapeDataString(query.Trim())}&limit=6&lang=de&countrycode=DE";
+        if (biasAround != null)
+        {
+            url += string.Format(CultureInfo.InvariantCulture,
+                "&lat={0}&lon={1}&zoom=12&location_bias_scale=0.2",
+                biasAround.Latitude, biasAround.Longitude);
+        }
 
         var result = await httpClientRepository.GetAsync(url, cancellationToken);
         if (string.IsNullOrEmpty(result))
@@ -195,7 +254,9 @@ public class OpenStreetMapClient(HttpClientRepository httpClientRepository) : IM
             var label = BuildLabel(properties);
             if (label != null)
             {
-                suggestions.Add(new Suggestion(label, new Coords(lat, lon)));
+                // Photon labels are already the short form ("Poststraße 1,
+                // 20354 Hamburg") — reuse it as the search-box fill line.
+                suggestions.Add(new Suggestion(label, new Coords(lat, lon), label));
             }
         }
 

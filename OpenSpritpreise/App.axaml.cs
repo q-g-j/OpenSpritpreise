@@ -8,6 +8,7 @@ using OpenSpritpreise.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System;
+using System.IO;
 using OpenSpritpreise.PageTransitions;
 using OpenSpritpreise.Store;
 using Serilog;
@@ -36,6 +37,37 @@ public class App : Application
         Log.Logger = new LoggerConfiguration()
             .WriteTo.Debug()
             .CreateLogger();
+
+        // Opt-in diagnostic file (env var) — the Debug sink is invisible on
+        // release builds, which is how the map-render failures of 2026-12-09 hid.
+        var diagnosticLogPath = Environment.GetEnvironmentVariable("OPENSPRITPREISE_DIAGLOG");
+
+        // Mapsui swallows renderer errors into Trace/Debug output that release
+        // builds never show. Route them into the app log and, if configured,
+        // into the diagnostic file.
+        Mapsui.Logging.Logger.LogDelegate = (level, message, exception) =>
+        {
+            var serilogLevel = level switch
+            {
+                Mapsui.Logging.LogLevel.Error => Serilog.Events.LogEventLevel.Error,
+                Mapsui.Logging.LogLevel.Warning => Serilog.Events.LogEventLevel.Warning,
+                _ => Serilog.Events.LogEventLevel.Debug
+            };
+            Log.ForContext("Source", "Mapsui").Write(serilogLevel, exception, message);
+
+            if (!string.IsNullOrWhiteSpace(diagnosticLogPath))
+            {
+                try
+                {
+                    File.AppendAllText(diagnosticLogPath,
+                        $"[{level}] {message}{Environment.NewLine}{exception}{Environment.NewLine}");
+                }
+                catch
+                {
+                    // Diagnostics must never break the app.
+                }
+            }
+        };
 
         var viewLocator = _host?.Services.GetService<ViewLocatorService>();
         DataTemplates.Add(viewLocator!);

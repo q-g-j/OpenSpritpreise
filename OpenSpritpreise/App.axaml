@@ -28,10 +28,26 @@
 
     <Application.Styles>
         <Fluent2Theme />
-        <StyleInclude Source="avares://AvaloniaProgressRing/Styles/ProgressRing.xaml" />
         <StyleInclude Source="/Resources/Colors.axaml" />
         <StyleInclude Source="/Resources/Styles.axaml" />
         <StyleInclude Source="/CustomControls/StationCardControl.axaml" />
         <StyleInclude Source="/CustomControls/StationItemControl.axaml" />
+
+        <!-- Spinner ring: rotates continuously (core Avalonia keyframe
+             animation; an unconditional selector starts it with the control,
+             playback pauses while the control is hidden). The element supplies
+             its own RotateTransform with CenterX/CenterY = half its size. -->
+        <Style Selector="Ellipse.spinnerRing">
+            <Style.Animations>
+                <Animation Duration="0:0:1.2" IterationCount="Infinite">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="RotateTransform.Angle" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="RotateTransform.Angle" Value="360" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
     </Application.Styles>
 </Application>
