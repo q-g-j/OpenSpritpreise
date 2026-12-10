@@ -20,9 +20,10 @@
         Margin="16, 24, 16, 24"
         RowDefinitions="auto, auto, *, auto, auto">
 
-        <!-- Address search with typeahead suggestions; the button repeats the
-             Enter search (Material search icon, amber like every other button): -->
-        <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0, 0, 0, 8">
+        <!-- Address search with typeahead suggestions; the buttons repeat the
+             Enter search (Material search icon, amber like every other button)
+             and clear the box (grey X, only while the box holds text): -->
+        <Grid Grid.Row="0" ColumnDefinitions="*, Auto, Auto" Margin="0, 0, 0, 8">
             <TextBox
                 Grid.Column="0"
                 PlaceholderText="Adresse suchen…"
@@ -35,6 +36,25 @@
             </TextBox>
             <Button
                 Grid.Column="1"
+                Margin="6, 0, 0, 0"
+                Width="33"
+                VerticalAlignment="Stretch"
+                Padding="0"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                Classes="suggestion"
+                Command="{Binding ClearSearchCommand}"
+                IsVisible="{Binding HasSearchQuery}"
+                ToolTip.Tip="Suche löschen">
+                <Path
+                    Width="20"
+                    Height="20"
+                    Stretch="Uniform"
+                    Fill="#FF9E9E9E"
+                    Data="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+            </Button>
+            <Button
+                Grid.Column="2"
                 Margin="6, 0, 0, 0"
                 Width="33"
                 VerticalAlignment="Stretch"
