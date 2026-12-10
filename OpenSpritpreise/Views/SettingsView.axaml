@@ -3,7 +3,6 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:OpenSpritpreise.ViewModels"
-             xmlns:progRing="using:AvaloniaProgressRing"
              x:Class="OpenSpritpreise.Views.SettingsView"
              x:DataType="vm:SettingsViewModel"
              x:CompileBindings="True"
@@ -20,18 +19,26 @@
             RowDefinitions="auto, auto, auto, *, auto, auto, auto"
             Margin="16, 24, 16, 24">
 
-            <progRing:ProgressRing
+            <!-- Loading indicator while the API key is validated: animated ring
+                 via the "spinnerRing" style in App.axaml — the
+                 AvaloniaProgressRing package renders nothing here. -->
+            <StackPanel
                 Grid.Column="0"
                 Grid.Row="0"
                 Grid.RowSpan="7"
-                Width="80"
-                Height="80"
-                IsActive="{Binding ProgressRingIsActive, FallbackValue=False}"
+                IsVisible="{Binding ProgressRingIsActive}"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                Foreground="LightGray"
-                Margin="0, 0, 0, 0">
-            </progRing:ProgressRing>
+                Spacing="10">
+                <Ellipse Width="44" Height="44" Fill="Transparent" Classes="spinnerRing"
+                         Stroke="LightGray" StrokeThickness="3" StrokeDashArray="9,5.5">
+                    <Ellipse.RenderTransform>
+                        <RotateTransform CenterX="22" CenterY="22" Angle="0" />
+                    </Ellipse.RenderTransform>
+                </Ellipse>
+                <TextBlock Text="Wird geprüft…" FontSize="14" Foreground="LightGray"
+                           HorizontalAlignment="Center" />
+            </StackPanel>
 
             <TextBlock
                 Grid.Row="0"

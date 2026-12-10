@@ -2,7 +2,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:progRing="using:AvaloniaProgressRing"
              xmlns:vm="using:OpenSpritpreise.ViewModels"
              x:Class="OpenSpritpreise.Views.AddressSelectionView"
              x:DataType="vm:AddressSelectionViewModel"
@@ -223,14 +222,22 @@
             </Grid>
         </Grid>
     </ScrollViewer>
-    <!-- Overlay: centered over the viewport, independent of content height -->
-    <progRing:ProgressRing
-    	Width="80"
-    	Height="80"
-    	IsActive="{Binding ProgressRingIsActive, FallbackValue=False}"
-    	HorizontalAlignment="Center"
-    	VerticalAlignment="Center"
-    	Foreground="LightGray"
-    />
+    <!-- Loading indicator over the viewport: animated ring via the
+         "spinnerRing" style in App.axaml — the AvaloniaProgressRing package
+         renders nothing here (verified 2026-12-09). -->
+    <StackPanel
+        IsVisible="{Binding ProgressRingIsActive}"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center"
+        Spacing="10">
+        <Ellipse Width="44" Height="44" Fill="Transparent" Classes="spinnerRing"
+                 Stroke="LightGray" StrokeThickness="3" StrokeDashArray="9,5.5">
+            <Ellipse.RenderTransform>
+                <RotateTransform CenterX="22" CenterY="22" Angle="0" />
+            </Ellipse.RenderTransform>
+        </Ellipse>
+        <TextBlock Text="Suche läuft…" FontSize="14" Foreground="LightGray"
+                   HorizontalAlignment="Center" />
+    </StackPanel>
     </Grid>
 </UserControl>

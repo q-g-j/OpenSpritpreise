@@ -28,12 +28,16 @@
                 PlaceholderText="Adresse suchen…"
                 AcceptsReturn="False"
                 MaxLines="1"
-                Text="{Binding SearchQuery}">
+                Text="{Binding SearchQuery}"
+                GotFocus="OnSearchGotFocus"
+                LostFocus="OnSearchLostFocus"
+                PointerReleased="OnSearchPointerReleased">
             </TextBox>
             <Button
                 Grid.Column="1"
                 Margin="6, 0, 0, 0"
-                Width="40"
+                Width="33"
+                VerticalAlignment="Stretch"
                 Padding="0"
                 HorizontalContentAlignment="Center"
                 VerticalContentAlignment="Center"
@@ -48,12 +52,14 @@
             </Button>
         </Grid>
 
+        <!-- Suggestions: shown while the search box has focus and results are
+             non-ambiguous; selection, map tap or Escape dismiss them. -->
         <Border
             Grid.Row="1"
             Classes="card"
             Padding="4"
             Margin="0, 0, 0, 8"
-            IsVisible="{Binding HasSuggestions}">
+            IsVisible="{Binding ShowSuggestions}">
             <ItemsControl ItemsSource="{Binding Suggestions}" MaxHeight="220">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="api:Suggestion">
@@ -87,6 +93,9 @@
             VerticalAlignment="Stretch"
             Margin="0, 0, 0, 10">
         </ContentControl>
+
+        <!-- Map-view loading screen intentionally disabled for now (redesign
+             pending); SearchInProgress still gates the suggestion list. -->
 
         <!-- Apply button: -->
         <Button
