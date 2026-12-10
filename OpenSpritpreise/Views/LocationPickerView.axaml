@@ -18,7 +18,7 @@
 
     <Grid
         Margin="16, 24, 16, 24"
-        RowDefinitions="auto, auto, auto, *, auto, auto">
+        RowDefinitions="auto, auto, *, auto, auto">
 
         <!-- Address search with typeahead suggestions; the button repeats the
              Enter search (Material search icon, amber like every other button): -->
@@ -52,32 +52,9 @@
             </Button>
         </Grid>
 
-        <!-- Suggestions: shown while the search box has focus and results are
-             non-ambiguous; selection, map tap or Escape dismiss them. -->
-        <Border
-            Grid.Row="1"
-            Classes="card"
-            Padding="4"
-            Margin="0, 0, 0, 8"
-            IsVisible="{Binding ShowSuggestions}">
-            <ItemsControl ItemsSource="{Binding Suggestions}" MaxHeight="220">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate DataType="api:Suggestion">
-                        <Button
-                            Classes="suggestion"
-                            HorizontalContentAlignment="Left"
-                            Command="{Binding $parent[ItemsControl].((vm:LocationPickerViewModel)DataContext).SuggestionSelectedCommand}"
-                            CommandParameter="{Binding}">
-                            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
-                        </Button>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </Border>
-
         <!-- Full-text search feedback (Enter / typeahead fallback): -->
         <TextBlock
-            Grid.Row="2"
+            Grid.Row="1"
             Margin="0, 0, 0, 8"
             FontSize="13"
             Foreground="Orange"
@@ -86,13 +63,40 @@
             IsVisible="{Binding HasSearchError}">
         </TextBlock>
 
-        <!-- Map: -->
-        <ContentControl Content="{Binding MapControlObj}"
-            Grid.Row="3"
-            HorizontalAlignment="Stretch"
-            VerticalAlignment="Stretch"
-            Margin="0, 0, 0, 10">
-        </ContentControl>
+        <!-- Map cell shared with the suggestions overlay: the list floats on
+             top of the map instead of taking a row of its own, so opening it
+             must not resize the map. -->
+        <Grid Grid.Row="2">
+            <!-- Map: -->
+            <ContentControl Content="{Binding MapControlObj}"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                Margin="0, 0, 0, 10">
+            </ContentControl>
+
+            <!-- Suggestions overlay: shown while the search box has focus and
+                 results are non-ambiguous; selection, map tap or Escape
+                 dismiss them. -->
+            <Border
+                VerticalAlignment="Top"
+                Classes="card"
+                Padding="4"
+                IsVisible="{Binding ShowSuggestions}">
+                <ItemsControl ItemsSource="{Binding Suggestions}" MaxHeight="220">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="api:Suggestion">
+                            <Button
+                                Classes="suggestion"
+                                HorizontalContentAlignment="Left"
+                                Command="{Binding $parent[ItemsControl].((vm:LocationPickerViewModel)DataContext).SuggestionSelectedCommand}"
+                                CommandParameter="{Binding}">
+                                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+        </Grid>
 
         <!-- Map-view loading screen intentionally disabled for now (redesign
              pending); SearchInProgress still gates the suggestion list. -->
@@ -100,7 +104,7 @@
         <!-- Apply button: -->
         <Button
             Grid.Column="0"
-            Grid.Row="4"
+            Grid.Row="3"
             HorizontalAlignment="Stretch"
             HorizontalContentAlignment="Center"
             Content="Übernehmen"
@@ -111,7 +115,7 @@
         <!-- Back button: -->
         <Button
             Grid.Column="0"
-            Grid.Row="5"
+            Grid.Row="4"
             Margin="0, 10, 0, 0"
             HorizontalAlignment="Stretch"
             HorizontalContentAlignment="Center"
