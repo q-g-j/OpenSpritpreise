@@ -39,8 +39,6 @@
                              StrokeThickness="3"
                              StrokeDashArray="9,5.5" />
                 </Border>
-                <TextBlock Text="Wird geprüft…" FontSize="14" Foreground="LightGray"
-                           HorizontalAlignment="Center" />
             </StackPanel>
 
             <TextBlock
